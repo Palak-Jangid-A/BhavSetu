@@ -1,0 +1,18 @@
+{"id": "o01", "text": "Ravi Engineering order-ge eraḍu ton 2 mm MS sheet bēku", "expect": {"intent": "purchase", "material": "ms_sheet", "quantity": 2, "order_ref": "RAVI-0412"}}
+{"id": "o02", "text": "Need 2 tonnes of 2mm MS sheet for the Ravi order", "expect": {"intent": "purchase", "material": "ms_sheet", "quantity": 2, "order_ref": "RAVI-0412"}}
+{"id": "o03", "text": "Ravi order ke liye do ton MS sheet chahiye", "expect": {"intent": "purchase", "material": "ms_sheet", "quantity": 2, "order_ref": "RAVI-0412"}}
+{"id": "o04", "text": "3 ton HR coil beku", "expect": {"intent": "purchase", "material": "hr_coil", "quantity": 3}}
+{"id": "o05", "text": "500 kg PP granules venum", "expect": {"intent": "purchase", "material": "pp_granules", "quantity": [0.5, 500]}}
+{"id": "o06", "text": "ರವಿ ಆರ್ಡರ್‌ಗೆ ಎರಡು ಟನ್ ಎಂಎಸ್ ಶೀಟ್ ಬೇಕು", "expect": {"intent": "purchase", "material": "ms_sheet", "quantity": 2}}
+{"id": "o07", "text": "status", "expect": {"intent": "status"}}
+{"id": "o08", "text": "enu aaytu?", "expect": {"intent": "status"}}
+{"id": "o09", "text": "ruko", "expect": {"intent": "stop"}}
+{"id": "o10", "text": "resume", "expect": {"intent": "resume"}}
+{"id": "o11", "text": "approve", "expect": {"intent": "approve"}}
+{"id": "o12", "text": "ok, go ahead with Kaveri", "expect": {"intent": "approve"}}
+{"id": "o13", "text": "send at 186", "expect": {"intent": "price", "price": 186}}
+{"id": "o14", "text": "override: strategic customer, first order", "expect": {"intent": "override"}}
+{"id": "o15", "text": "Enquiry from Ravi Engineering: 500 MS brackets, 1.2 kg each, powder coated, need by 24 Dec, target ₹170 per piece", "expect": {"intent": "enquiry", "pieces": 500, "kg_per_piece": 1.2, "target_price": 170, "need_by": "2026-12-24"}}
+{"id": "o16", "text": "Material bandide", "expect": {"intent": "received"}}
+{"id": "o17", "text": "Cancel this purchase", "expect": {"intent": "reject"}}
+{"id": "o18", "text": "Kaveri beda, bere supplier nodi", "expect": {"intent": "change"}}

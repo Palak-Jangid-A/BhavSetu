@@ -1,0 +1,8 @@
+{"id": "ho1", "text": "Ravi order ku 2 ton MS sheet venum", "expect": {"intent": "purchase", "material": "ms_sheet", "quantity": 2, "order_ref": "RAVI-0412"}}
+{"id": "ho2", "text": "1.5 tonne HR coil kavali", "expect": {"intent": "purchase", "material": "hr_coil", "quantity": 1.5}}
+{"id": "ho3", "text": "stop everything", "expect": {"intent": "stop"}}
+{"id": "ho4", "text": "yes approve it", "expect": {"intent": "approve"}}
+{"id": "ho5", "text": "quote 190 kalsi", "expect": {"intent": "price", "price": 190}}
+{"id": "ho6", "text": "what's the update?", "expect": {"intent": "status"}}
+{"id": "ho7", "text": "maal aa gaya", "expect": {"intent": "received"}}
+{"id": "ho8", "text": "ellaa nillisi", "expect": {"intent": "stop"}}

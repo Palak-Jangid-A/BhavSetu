@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BhavSetu setup</title>
+  <meta name="description" content="Connect BhavSetu to Sarvam and real WhatsApp phones.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231B2A35'/%3E%3Cpath d='M6 22 Q16 8 26 22' stroke='%23EFB21E' stroke-width='3' fill='none'/%3E%3Cpath d='M5 22h22' stroke='%23F9FAF8' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..750&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&family=Noto+Sans+Tamil:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/console/styles.css">
+</head>
+<body class="setup-body">
+  <header class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="currentColor"/><path d="M6 22 Q16 8 26 22" stroke="#EFB21E" stroke-width="3" fill="none"/><path d="M5 22h22" stroke="#F9FAF8" stroke-width="2.5"/></svg>
+      <div>
+        <h1>BhavSetu setup</h1>
+        <p>Connect Sarvam and real WhatsApp phones for the live demo</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span class="model" id="ready">Checking…</span>
+      <a class="ghost" href="/">Back to the console</a>
+    </div>
+  </header>
+
+  <main class="setup" id="setup">
+    <form class="setup-card" id="key-form" hidden>
+      <h2>Enter the admin key</h2>
+      <p>This server is protected. The key is the value of <code>BHAVSETU_ADMIN_KEY</code> in its settings.</p>
+      <p class="setup-row"><input type="password" name="key" aria-label="Admin key" autocomplete="current-password" required>
+        <button class="primary-btn" type="submit">Open setup</button></p>
+      <p class="setup-bad" id="key-wrong" hidden>That key didn't match. Try again.</p>
+    </form>
+
+    <ol class="setup-steps" id="steps" hidden>
+      <li class="setup-card" id="step-sarvam">
+        <h2>Sarvam: understanding messages, voice and photos</h2>
+        <p class="setup-status" id="sarvam-status"></p>
+        <p class="setup-row">
+          <button type="button" class="primary-btn" id="test-sarvam">Test Sarvam</button>
+          <label class="file-btn">Test a photo of a rate slip<input type="file" accept="image/jpeg,image/png" id="test-photo" hidden></label>
+        </p>
+        <div class="setup-result" id="sarvam-result" aria-live="polite"></div>
+      </li>
+
+      <li class="setup-card" id="step-wa">
+        <h2>WhatsApp: connect the Meta app</h2>
+        <ul class="checklist" id="wa-checklist"></ul>
+        <p class="setup-row"><button type="button" class="primary-btn" id="test-wa">Check connection</button></p>
+        <div class="setup-result" id="wa-result" aria-live="polite"></div>
+        <h3>Webhook for Meta's dashboard</h3>
+        <p class="setup-note" id="mismatch-note" hidden></p>
+        <p class="setup-note" id="local-note" hidden>You opened this page on localhost, so Meta can't reach this address. Start a tunnel (for example <code>ngrok http 8000</code>) and open this page through the tunnel's https address to see the right webhook URL.</p>
+        <dl class="copy-list">
+          <dt>Callback URL</dt><dd><code id="webhook-url"></code><button type="button" class="copy" data-copy="webhook-url">Copy</button></dd>
+          <dt>Verify token</dt><dd><code id="verify-token"></code><button type="button" class="copy" data-copy="verify-token">Copy</button></dd>
+          <dt>Webhook field</dt><dd><code>messages</code></dd>
+        </dl>
+        <p class="setup-status" id="webhook-status"></p>
+        <p class="setup-row"><button type="button" id="subscribe">Check that real messages can arrive</button></p>
+        <div class="setup-result" id="subscribe-result" aria-live="polite"></div>
+      </li>
+
+      <li class="setup-card" id="step-phones">
+        <h2>Phones: who is real and who is simulated</h2>
+        <p>Link the people who will hold a phone during the demo. Everyone else stays simulated with sample data, so you can mix both. Meta's test number can message up to 5 numbers, and each one must be added under <b>API Setup → To</b> in Meta's dashboard first.</p>
+        <div class="phones" id="phones" role="table" aria-label="Contacts"></div>
+        <div id="unknown"></div>
+        <p class="setup-note">WhatsApp only allows free-form messages within 24 hours of a person's last message. Ask every linked phone to send <b>hi</b> to the BhavSetu number shortly before the demo. Outside the window, BhavSetu uses the templates below.</p>
+      </li>
+
+      <li class="setup-card" id="step-templates">
+        <h2>Templates: for messages outside the 24-hour window</h2>
+        <p>Create these two in <b>WhatsApp Manager → Message templates</b>. Choose category <b>Utility</b>, paste the text for each language you need, and add the example values. Approval usually takes minutes, sometimes longer.</p>
+        <div id="templates"></div>
+        <p class="setup-row"><button type="button" class="primary-btn" id="check-templates">Check approval</button></p>
+        <div class="setup-result" id="templates-result" aria-live="polite"></div>
+      </li>
+    </ol>
+  </main>
+
+  <script src="/console/setup.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+.env
+*.db
+*.db-journal
+__pycache__/
+.pytest_cache/
+.venv/
+backend/.venv/
+console/media/*
+!console/media/.gitkeep
+contacts.json
+backend/eval/real/*
+!backend/eval/real/README.md
+!backend/eval/real/manifest.csv
+backend/eval/report*.md

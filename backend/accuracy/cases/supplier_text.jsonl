@@ -1,0 +1,32 @@
+{"id": "s01", "text": "Rs 63,500 per ton + GST, freight 3,000, loading 1,000, delivery 14 Dec", "expect": {"kind": "quote", "rate": 63500, "gst_included": false, "freight": 3000, "loading": 1000, "delivery_date": "2026-12-14"}}
+{"id": "s02", "text": "63500/T +18% ex works. Dely 10 days", "expect": {"kind": "quote", "rate": 63500, "gst_included": false, "ex_works": true, "delivery_date": "2026-12-11"}}
+{"id": "s03", "text": "Sir rate 64 per kg incl GST, transport free, delivery tomorrow", "expect": {"kind": "quote", "rate": 64000, "gst_included": true, "freight_free": true, "delivery_date": "2026-12-02"}}
+{"id": "s04", "text": "65k per tonne. GST extra. Freight 3500 extra. 30 days credit. Can deliver by 12th", "expect": {"kind": "quote", "rate": 65000, "gst_included": false, "freight": 3500, "credit_days": 30, "delivery_date": "2026-12-12"}}
+{"id": "s05", "text": "Namaskara sir, 2mm sheet 62,800 ton, GST extra, lorry charge 4000, 15 Dec delivery", "expect": {"kind": "quote", "rate": 62800, "freight": 4000, "delivery_date": "2026-12-15"}}
+{"id": "s06", "text": "Bhai 63 rupay kilo, GST alag, gaadi bhada 2500, parso tak pahuncha denge", "expect": {"kind": "quote", "rate": 63000, "gst_included": false, "freight": 2500, "delivery_date": "2026-12-03"}}
+{"id": "s07", "text": "Sorry sir, no stock this week", "expect": {"kind": "decline"}}
+{"id": "s08", "text": "Stock illa sir, next week call madi", "expect": {"kind": "decline"}}
+{"id": "s09", "text": "Rate 66,200 PMT inclusive of GST and freight, delivery in 5 days", "expect": {"kind": "quote", "rate": 66200, "gst_included": true, "freight_free": true, "delivery_date": "2026-12-06"}}
+{"id": "s10", "text": "₹63,900/t + GST | freight ₹3,200 | loading ₹800 | dely 13/12", "expect": {"kind": "quote", "rate": 63900, "freight": 3200, "loading": 800, "delivery_date": "2026-12-13"}}
+{"id": "s11", "text": "MS sheet 2mm - 61500 per MT, GST 18% extra, ex-godown Peenya", "expect": {"kind": "quote", "rate": 61500, "gst_included": false, "ex_works": true}}
+{"id": "s12", "text": "64,000 rupees per ton. Delivery Friday.", "expect": {"kind": "quote", "rate": 64000, "delivery_date": "2026-12-04"}}
+{"id": "s13", "text": "Can do 63k if 2 ton confirmed today. Freight our side.", "expect": {"kind": "quote", "rate": 63000, "freight_free": true}}
+{"id": "s14", "text": "Rs.62,750/- per tonne plus GST. Transportation Rs.3000/-. Delivery within a week.", "expect": {"kind": "quote", "rate": 62750, "gst_included": false, "freight": 3000, "delivery_date": "2026-12-08"}}
+{"id": "s15", "text": "₹ 63.75/kg + 18% GST. Delivery 14-12-2026", "expect": {"kind": "quote", "rate": 63750, "gst_included": false, "delivery_date": "2026-12-14"}}
+{"id": "s16", "text": "Price 64,500 per ton. Freight 3,000. 45 days credit available. Dec 16", "expect": {"kind": "quote", "rate": 64500, "freight": 3000, "credit_days": 45, "delivery_date": "2026-12-16"}}
+{"id": "s17", "text": "रेट 63,000 प्रति टन, जीएसटी अलग, भाड़ा 3000, डिलीवरी 12 दिसंबर", "expect": {"kind": "quote", "rate": 63000, "freight": 3000, "delivery_date": "2026-12-12"}}
+{"id": "s18", "text": "ಟನ್‌ಗೆ 63,500, ಜಿಎಸ್‌ಟಿ ಹೆಚ್ಚುವರಿ, ಸಾಗಣೆ 3,000, ಡಿಸೆಂಬರ್ 14 ಡೆಲಿವರಿ", "expect": {"kind": "quote", "rate": 63500, "freight": 3000, "delivery_date": "2026-12-14"}}
+{"id": "s19", "text": "Vanakkam sir, 2 mm MS sheet ton-ukku 65,000, GST extra. Transport 3,500, loading 1,000. Delivery 12 Dec anuppurom.", "expect": {"kind": "quote", "rate": 65000, "freight": 3500, "loading": 1000, "delivery_date": "2026-12-12"}}
+{"id": "s20", "text": "டன்னுக்கு 64,800 ரூபாய், ஜிஎஸ்டி தனி, போக்குவரத்து 3,000, டிசம்பர் 13 டெலிவரி", "expect": {"kind": "quote", "rate": 64800, "freight": 3000, "delivery_date": "2026-12-13"}}
+{"id": "s21", "text": "63500", "expect": {"kind": "quote", "rate": 63500}}
+{"id": "s22", "text": "Call me sir", "expect": {"kind": "other"}}
+{"id": "s23", "text": "Ok sir, 64,500 final. Done.", "context": {"type": "counter", "ask_rate": 64500}, "expect": {"kind": "accept"}}
+{"id": "s24", "text": "Sorry sir 63,500 is final rate", "context": {"type": "counter", "ask_rate": 63000}, "expect": {"kind": ["counter", "decline"], "rate": 63500}}
+{"id": "s25", "text": "64,000 ok but 10 Dec not possible", "context": {"type": "counter", "ask_rate": 64000, "ask_date": "2026-12-10"}, "expect": {"kind": "accept", "date_answer": "no"}}
+{"id": "s26", "text": "Can't go below 64,200 sir. 10th delivery ok.", "context": {"type": "counter", "ask_rate": 63500, "ask_date": "2026-12-10"}, "expect": {"kind": "counter", "rate": 64200, "date_answer": "ok"}}
+{"id": "s27", "text": "Haan ji, sahi hai", "context": {"type": "confirm"}, "expect": {"kind": "confirm_yes"}}
+{"id": "s28", "text": "No sir, rate is 62,900 not 62,400", "context": {"type": "confirm"}, "expect": {"kind": "confirm_no", "rate": 62900}}
+{"id": "s29", "text": "PO received, will dispatch on 11th", "context": {"type": "po"}, "expect": {"kind": "po_ack"}}
+{"id": "s30", "text": "Material dispatched sir, vehicle KA 51 AB 1234", "context": {"type": "po"}, "expect": {"kind": "dispatched"}}
+{"id": "s31", "text": "Delivered at your gate, please check", "context": {"type": "po"}, "expect": {"kind": "delivered"}}
+{"id": "s32", "text": "Gaadi nikal gayi hai, kal subah tak pahunch jayegi", "context": {"type": "po"}, "expect": {"kind": "dispatched"}}

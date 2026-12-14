@@ -1,0 +1,27 @@
+# Render Blueprint: New → Blueprint → pick this repository.
+# Free plan: the service sleeps after 15 minutes without traffic (about a minute to wake up)
+# and its disk is wiped on every restart, which is fine for a demo that starts from a fresh day.
+services:
+  - type: web
+    name: bhavsetu
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /api/health
+    envVars:
+      - key: BHAVSETU_ADMIN_KEY        # protects /setup; Render shows the generated value
+        generateValue: true
+      - key: SARVAM_API_KEY
+        sync: false
+      - key: WHATSAPP_TOKEN
+        sync: false
+      - key: WHATSAPP_PHONE_NUMBER_ID
+        sync: false
+      - key: WHATSAPP_VERIFY_TOKEN
+        sync: false
+      - key: WHATSAPP_APP_SECRET
+        sync: false
+      - key: WHATSAPP_BUSINESS_ACCOUNT_ID
+        sync: false
+      - key: BHAVSETU_LINKS              # e.g. owner=+9198XXXXXXXX;sup_b=+9197XXXXXXXX (survives restarts)
+        sync: false

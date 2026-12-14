@@ -1,0 +1,4 @@
+file,from,lang,kind,transcript,expect_kind,expect_rate,expect_freight,expect_delivery,expect_intent,expect_material,expect_quantity,notes
+example_supplier_voice.ogg,supplier,ta,voice,"Vanakkam sir ton-ukku 65,000 GST extra transport 3,500 delivery 12 Dec",quote,65000,3500,2026-12-12,,,,Replace with your own recording
+example_owner_voice.ogg,owner,kn,voice,,,,,,purchase,ms_sheet,2,Owner asks for 2 t MS sheet
+example_slip.jpg,supplier,en,photo,,quote,62400,,2026-12-19,,,,Handwritten rate slip

@@ -1,0 +1,65 @@
+{
+  "_about": "Single source of truth for engine test cases. Used by backend/tests (pytest) and by the website's TypeScript tests. All money in rupees, full precision; round only for display.",
+  "supplier_ranking": {
+    "inputs": {
+      "quantity_t": 2,
+      "customer_date": "2026-11-20",
+      "production_days": 5,
+      "buffer_days": 1,
+      "cost_per_day_delay": 6000,
+      "cost_of_capital": 0.14,
+      "itc_claimable": true
+    },
+    "expected_need_by": "2026-11-14",
+    "cases": [
+      {
+        "id": "A", "rate": 63500, "freight": 3000, "loading": 1000, "credit_days": 0,
+        "promised": "2026-11-14", "on_time": 0.6, "slip_days": 4,
+        "expected": { "landed": 131000.0, "delay_cost": 9600.0, "effective": 140600.0, "misses_deadline": false }
+      },
+      {
+        "id": "B", "rate": 65000, "freight": 3500, "loading": 1000, "credit_days": 0,
+        "promised": "2026-11-12", "on_time": 0.9, "slip_days": 2,
+        "expected": { "landed": 134500.0, "delay_cost": 0.0, "effective": 134500.0, "misses_deadline": false }
+      },
+      {
+        "id": "C", "rate": 62400, "freight": 4000, "loading": 1000, "credit_days": 0,
+        "promised": "2026-11-17", "on_time": 1.0, "slip_days": 0,
+        "expected": { "landed": 129800.0, "delay_cost": 18000.0, "effective": 147800.0, "misses_deadline": true }
+      },
+      {
+        "id": "A30", "rate": 63500, "freight": 3000, "loading": 1000, "credit_days": 30,
+        "promised": "2026-11-14", "on_time": 0.6, "slip_days": 4,
+        "expected": { "landed": 129538.63, "delay_cost": 9600.0, "effective": 139138.63, "misses_deadline": false }
+      }
+    ],
+    "expected_recommended": "B"
+  },
+  "loss_guard": {
+    "inputs": {
+      "quantity": 500, "net_kg_per_piece": 1.2, "scrap_pct": 0.08, "material_rate_per_kg": 70,
+      "machine_hours": 20, "machine_rate": 900, "labour_hours": 40, "labour_rate": 150,
+      "outside_per_piece": 12, "overhead_pct": 0.12, "packing_delivery": 2000,
+      "payment_days": 60, "cost_of_capital": 0.14, "min_margin": 0.08
+    },
+    "expected": {
+      "material_kg": 648.0, "material": 45360.0, "machine": 18000.0, "labour": 6000.0,
+      "outside": 6000.0, "overhead": 9043.2, "packing_delivery": 2000.0, "finance": 1988.46,
+      "total": 88391.66, "per_piece": 176.78, "min_safe_price": 190.93
+    },
+    "quote_check": { "price_per_piece": 170, "expected_status": "block", "expected_profit": -3391.66 }
+  },
+  "negotiation": {
+    "policy": { "ceiling_rate": 65000, "target_rate": 63000, "max_rounds": 3, "step_pct": 0.01, "round_to": 500 },
+    "cases": [
+      { "quoted": 65000, "round": 0, "expected_action": "counter", "expected_ask": 64500 },
+      { "quoted": 62900, "round": 0, "expected_action": "accept", "expected_ask": 62900 },
+      { "quoted": 68000, "round": 0, "expected_action": "counter", "expected_ask": 65000 },
+      { "quoted": 68000, "round": 3, "expected_action": "walk", "expected_ask": null }
+    ]
+  },
+  "savings": {
+    "inputs": { "turnover": 50000000, "material_share": 0.6, "saving_pct": 0.03, "avoided_losses": 2, "avg_loss": 40000 },
+    "expected_total": 980000.0
+  }
+}

@@ -1,0 +1,10 @@
+**/.venv
+**/__pycache__
+**/.pytest_cache
+**/*.db
+.env
+console/media/*
+!console/media/.gitkeep
+backend/eval/real/*
+!backend/eval/real/README.md
+!backend/eval/real/manifest.csv

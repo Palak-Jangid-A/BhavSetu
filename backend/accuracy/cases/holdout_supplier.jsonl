@@ -1,0 +1,15 @@
+{"id": "h01", "text": "Rate 63,800 per MT + GST 18%. Freight extra Rs 3500. Delivery on 15th Dec.", "expect": {"kind": "quote", "rate": 63800, "gst_included": false, "freight": 3500, "delivery_date": "2026-12-15"}}
+{"id": "h02", "text": "62.9 per kg, GST extra, door delivery free, Thursday delivery", "expect": {"kind": "quote", "rate": 62900, "gst_included": false, "freight_free": true, "delivery_date": "2026-12-03"}}
+{"id": "h03", "text": "Sir 64,250 + gst. transport 3k. 7 days", "expect": {"kind": "quote", "rate": 64250, "freight": 3000, "delivery_date": "2026-12-08"}}
+{"id": "h04", "text": "No material sir, sorry", "expect": {"kind": "decline"}}
+{"id": "h05", "text": "Rate ಟನ್‌ಗೆ 63,000, ಸಾಗಣೆ ಉಚಿತ, ನಾಳೆ ಡೆಲಿವರಿ", "expect": {"kind": "quote", "rate": 63000, "freight_free": true, "delivery_date": "2026-12-02"}}
+{"id": "h06", "text": "रेट 64 रुपये किलो, जीएसटी अलग, कल डिलीवरी", "expect": {"kind": "quote", "rate": 64000, "gst_included": false, "delivery_date": "2026-12-02"}}
+{"id": "h07", "text": "65,500/ton all inclusive, delivery next Monday", "expect": {"kind": "quote", "rate": 65500, "gst_included": true, "delivery_date": "2026-12-07"}}
+{"id": "h08", "text": "Haan, kar denge 63,500 mein", "context": {"type": "counter", "ask_rate": 63500}, "expect": {"kind": "accept"}}
+{"id": "h09", "text": "Not possible sir, 64,800 last", "context": {"type": "counter", "ask_rate": 63800}, "expect": {"kind": ["counter", "decline"], "rate": 64800}}
+{"id": "h10", "text": "Yes correct", "context": {"type": "confirm"}, "expect": {"kind": "confirm_yes"}}
+{"id": "h11", "text": "Wrong, it is 63,400", "context": {"type": "confirm"}, "expect": {"kind": "confirm_no", "rate": 63400}}
+{"id": "h12", "text": "Loaded, vehicle left at 4pm", "context": {"type": "po"}, "expect": {"kind": "dispatched"}}
+{"id": "h13", "text": "PO noted sir. Delivery as per schedule.", "context": {"type": "po"}, "expect": {"kind": "po_ack"}}
+{"id": "h14", "text": "Freight 2,800 extra, rate 63,100 per tonne, 20 days credit, deliver 9th", "expect": {"kind": "quote", "rate": 63100, "freight": 2800, "credit_days": 20, "delivery_date": "2026-12-09"}}
+{"id": "h15", "text": "டன்னுக்கு 65,000, டெலிவரி நாளை", "expect": {"kind": "quote", "rate": 65000, "delivery_date": "2026-12-02"}}
