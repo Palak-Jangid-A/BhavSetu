@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BhavSetu — Buy right. Quote right.</title>
+  <meta name="description" content="AI agents on WhatsApp and Telegram that help small Indian factories buy raw material at the best landed cost and block loss-making quotes.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23111C2D'/%3E%3Cpath d='M6 22 Q16 8 26 22' stroke='%23F59E0B' stroke-width='3' fill='none'/%3E%3Cpath d='M5 22h22' stroke='%23FFFFFF' stroke-width='2.5'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..750&family=Kalam:wght@400;700&family=Noto+Sans+Devanagari:wght@400;600&family=Noto+Sans+Kannada:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/console/tokens.css">
+  <link rel="stylesheet" href="/console/landing.css">
+</head>
+<body class="landing-body">
+  <header class="nav" id="top-nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="/console/landing.html">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="#1E293B"/>
+          <path d="M6 22 Q16 8 26 22" stroke="#F59E0B" stroke-width="3" fill="none"/>
+          <path d="M5 22h22" stroke="#FFFFFF" stroke-width="2.5"/>
+        </svg>
+        <span class="nav-wordmark">BhavSetu</span>
+        <span class="nav-badge">Tech4Bharat 2026</span>
+      </a>
+      <nav class="nav-links" aria-label="Page sections">
+        <a href="#problem">Why it matters</a>
+        <a href="#story">How it works</a>
+        <a href="#engines">Numbers</a>
+        <a href="#architecture">Built with</a>
+      </nav>
+      <div class="nav-actions">
+        <a class="btn btn-ghost" href="/setup">Setup</a>
+        <a class="btn btn-marker" href="/">Open Console <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+    <div class="scroll-track" aria-hidden="true"><div class="scroll-fill" id="scroll-progress"></div></div>
+  </header>
+
+  <main>
+    <!-- 1. HERO -->
+    <section class="hero">
+      <div class="hero-grid-bg" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy" data-reveal>
+          <p class="eyebrow">WhatsApp &amp; Telegram Agents for Indian Factories</p>
+          <h1>Buy right.<br><span>Quote right.</span></h1>
+          <p class="hero-sub">
+            Small factories run on WhatsApp. BhavSetu reads supplier voice notes and rate slips, compares true landed cost, watches dispatch after a PO, and blocks buyer quotes that lose money.
+          </p>
+          <div class="hero-ctas">
+            <a class="btn btn-marker btn-lg" href="/">Open Live Console <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline-light btn-lg" href="#story">See how it works <span aria-hidden="true">↓</span></a>
+          </div>
+          <ul class="hero-chips" aria-label="Key capabilities">
+            <li>WhatsApp &amp; Telegram</li>
+            <li>Kannada · Hindi · Tamil · English</li>
+            <li>Python Pricing Engines</li>
+          </ul>
+        </div>
+
+        <div class="hero-visual" data-reveal data-delay="120">
+          <div class="demo-card">
+            <div class="demo-card-head">
+              <span class="dot-live"></span>
+              <span>Sri Manjunatha Fabricators, Peenya</span>
+              <span class="pill-mini">Live</span>
+            </div>
+
+            <div class="demo-bubble person">
+              <p lang="kn">12mm MS plates 10 tonne Friday olage beku, best rate nodi.</p>
+              <span class="demo-gloss">Need 10t of 12mm MS plates by Friday, find best rate.</span>
+            </div>
+
+            <div class="demo-engine-box">
+              <div class="demo-row best">
+                <div>
+                  <strong>Kaveri Metals</strong>
+                  <span class="tag-pick">Lowest landed · On time</span>
+                </div>
+                <div class="num">
+                  <strong>₹63,840/t</strong>
+                  <span>Saves ₹12,800</span>
+                </div>
+              </div>
+              <div class="demo-row">
+                <div>
+                  <strong>Balaji Steel</strong>
+                  <span class="tag-risk">Ex-works + Freight + Late risk</span>
+                </div>
+                <div class="num">
+                  <strong>₹65,120/t</strong>
+                  <span>+₹1,280/t</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="demo-guard">
+              <span class="guard-pill">BLOCKED</span>
+              <div>
+                <strong>Buyer quote ₹68.00/kg stopped</strong>
+                <span>Break-even floor is ₹71.40/kg after 6% scrap and bending.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. THE PROBLEM -->
+    <section class="section problem-section" id="problem">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow dark">The Problem</p>
+          <h2>Where small factories lose money</h2>
+          <p class="section-sub">Buying and quoting happen in scattered WhatsApp chats, voice notes, and handwritten slips.</p>
+        </div>
+
+        <div class="problem-grid">
+          <article class="problem-card" data-reveal data-delay="0">
+            <span class="card-num">01</span>
+            <h3>Ex-works vs. landed cost</h3>
+            <p>Supplier A quotes <strong>₹62,500/t</strong> ex-works; Supplier B quotes <strong>₹63,500/t</strong> FOR. Once freight, loading, and credit days are added, the lower base rate often costs more.</p>
+            <div class="card-stat oxide">Hidden freight and credit cost</div>
+          </article>
+
+          <article class="problem-card" data-reveal data-delay="100">
+            <span class="card-num">02</span>
+            <h3>Voice notes and rate slips</h3>
+            <p>Suppliers reply with a 12-second Kannada voice note or a photo of a handwritten notebook slip. Comparing four quotes mid-shift takes too long.</p>
+            <div class="card-stat steel">Unstructured replies</div>
+          </article>
+
+          <article class="problem-card" data-reveal data-delay="200">
+            <span class="card-num">03</span>
+            <h3>Quiet suppliers and low quotes</h3>
+            <p>Suppliers go quiet after a PO is placed. At the same time, rushed quotes to buyers leave out scrap and machine hours.</p>
+            <div class="card-stat marker">No check on buyer quotes</div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. SCROLL-DRIVEN 4-STEP STORY -->
+    <section class="section story-section" id="story">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow dark">How It Works</p>
+          <h2>Four steps from message to PO</h2>
+          <p class="section-sub">Scroll through what BhavSetu does on every purchase and customer quote.</p>
+        </div>
+
+        <div class="story-layout">
+          <div class="story-steps">
+            <article class="story-step is-active" data-step="0" tabindex="0">
+              <span class="step-tag">Step 01</span>
+              <h3>Read text, voice, and rate slips</h3>
+              <p>The owner messages in Kannada, Hindi, Tamil, or English. BhavSetu contacts suppliers and reads their replies, voice notes, or handwritten photos using Sarvam AI.</p>
+            </article>
+
+            <article class="story-step" data-step="1" tabindex="0">
+              <span class="step-tag">Step 02</span>
+              <h3>Calculate landed cost and delay risk</h3>
+              <p>Python engines compute total landed cost (base rate, freight, loading, credit days) and check each supplier's delivery date against the factory deadline.</p>
+            </article>
+
+            <article class="story-step" data-step="2" tabindex="0">
+              <span class="step-tag">Step 03</span>
+              <h3>Approve PO and watch dispatch</h3>
+              <p>The owner gets a short summary on WhatsApp with an <strong>Approve PO</strong> button. If a supplier stops replying after the PO, BhavSetu alerts the owner and lines up a backup.</p>
+            </article>
+
+            <article class="story-step" data-step="3" tabindex="0">
+              <span class="step-tag">Step 04</span>
+              <h3>Block loss-making buyer quotes</h3>
+              <p>Before quoting a customer, BhavSetu adds up raw material, scrap, cutting, bending, and overhead, and blocks any quote below cost.</p>
+            </article>
+          </div>
+
+          <div class="story-stage-wrap">
+            <div class="story-stage" id="story-stage" aria-live="polite">
+              <!-- Scene 0 -->
+              <div class="stage-scene is-active" data-scene="0">
+                <div class="scene-head">
+                  <span>Step 01 · Rate Slip Extraction</span>
+                  <span class="badge-violet">Sarvam STT + Vision</span>
+                </div>
+                <div class="scene-split">
+                  <div class="mini-slip">
+                    <div class="slip-title">KAVERI METALS</div>
+                    <div class="slip-sub">Rate Slip · Peenya</div>
+                    <div class="slip-line">12mm MS Plate: <strong>62,500/-</strong></div>
+                    <div class="slip-line">Freight: 1,340/t</div>
+                    <div class="slip-line">Del: Friday</div>
+                  </div>
+                  <div class="scene-arrow" aria-hidden="true">→</div>
+                  <div class="json-card">
+                    <code>
+                      {<br>
+                      &nbsp;&nbsp;"supplier": "Kaveri Metals",<br>
+                      &nbsp;&nbsp;"base_rate": 62500,<br>
+                      &nbsp;&nbsp;"freight": 1340,<br>
+                      &nbsp;&nbsp;"delivery": "Fri",<br>
+                      &nbsp;&nbsp;"confidence": 0.96<br>
+                      }
+                    </code>
+                  </div>
+                </div>
+                <p class="scene-foot">Handwritten slips and voice notes are converted into structured numbers.</p>
+              </div>
+
+              <!-- Scene 1 -->
+              <div class="stage-scene" data-scene="1">
+                <div class="scene-head">
+                  <span>Step 02 · Landed Cost &amp; Risk</span>
+                  <span class="badge-ink">Python Engines</span>
+                </div>
+                <div class="lane-list">
+                  <div class="lane-item pick">
+                    <div class="lane-top">
+                      <strong>Kaveri Metals</strong>
+                      <span>₹63,840/t landed</span>
+                    </div>
+                    <div class="lane-bar"><span style="width: 78%"></span></div>
+                    <div class="lane-meta good">✓ On time (Thu) · Lowest total cost</div>
+                  </div>
+                  <div class="lane-item">
+                    <div class="lane-top">
+                      <strong>Balaji Steel</strong>
+                      <span>₹65,120/t landed</span>
+                    </div>
+                    <div class="lane-bar"><span class="warn" style="width: 92%"></span></div>
+                    <div class="lane-meta bad">⚠ +₹1,280/t · Late risk (Mon)</div>
+                  </div>
+                  <div class="lane-item">
+                    <div class="lane-top">
+                      <strong>Deccan Alloys</strong>
+                      <span>₹64,900/t landed</span>
+                    </div>
+                    <div class="lane-bar"><span style="width: 86%"></span></div>
+                    <div class="lane-meta">✓ On time (Fri) · +₹1,060/t</div>
+                  </div>
+                </div>
+                <p class="scene-foot">Every quote is normalized for freight, loading, credit cost, and delivery date.</p>
+              </div>
+
+              <!-- Scene 2 -->
+              <div class="stage-scene" data-scene="2">
+                <div class="scene-head">
+                  <span>Step 03 · Approval &amp; Dispatch Watch</span>
+                  <span class="badge-moss">WhatsApp</span>
+                </div>
+                <div class="wa-preview">
+                  <div class="wa-msg">
+                    <strong>Best pick: Kaveri Metals</strong><br>
+                    10t × 12mm MS Plates @ ₹63,840/t landed.<br>
+                    Saves ₹12,800 vs next best on-time quote.
+                  </div>
+                  <div class="wa-btns">
+                    <span class="wa-btn primary">✓ Approve PO #BS-204</span>
+                    <span class="wa-btn">Ask for ₹500/t discount</span>
+                  </div>
+                  <div class="watch-alert">
+                    <span class="watch-dot"></span>
+                    <div>
+                      <strong>Dispatch Watch</strong>
+                      <span>If Kaveri goes silent 4h after PO, BhavSetu pings backup supplier Deccan Alloys.</span>
+                    </div>
+                  </div>
+                </div>
+                <p class="scene-foot">The owner approves with one tap; silent suppliers are caught early.</p>
+              </div>
+
+              <!-- Scene 3 -->
+              <div class="stage-scene" data-scene="3">
+                <div class="scene-head">
+                  <span>Step 04 · Buyer Quote Check</span>
+                  <span class="badge-oxide">Loss Guard</span>
+                </div>
+                <div class="guard-preview">
+                  <div class="guard-table">
+                    <div><span>Raw Material (incl. 6% scrap)</span><strong>₹67.65/kg</strong></div>
+                    <div><span>Cutting + Bending + Overhead</span><strong>₹3.75/kg</strong></div>
+                    <div class="total"><span>Break-Even Floor</span><strong>₹71.40/kg</strong></div>
+                  </div>
+                  <div class="guard-bar-wrap">
+                    <div class="guard-bands">
+                      <span class="b-loss">Loss &lt; ₹71.40</span>
+                      <span class="b-thin">Thin ₹71.4–75</span>
+                      <span class="b-safe">Safe &gt; ₹75</span>
+                    </div>
+                    <div class="guard-marker" style="left: 22%">
+                      <span>Quote: ₹68.00</span>
+                    </div>
+                  </div>
+                  <div class="guard-verdict">BLOCKED: ₹68.00/kg loses ₹3.40/kg (₹17,000 on 5t)</div>
+                </div>
+                <p class="scene-foot">Stops below-cost quotes before they are sent to the buyer.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. METRICS -->
+    <section class="section metrics-section" id="engines">
+      <div class="container">
+        <div class="metrics-grid">
+          <div class="metric-card" data-reveal>
+            <strong class="metric-val" data-count="100" data-suffix="%">100%</strong>
+            <span class="metric-label">Code-Computed Math</span>
+            <p>All rates, freight, GST, and margins are calculated in Python, never by an LLM.</p>
+          </div>
+          <div class="metric-card" data-reveal data-delay="80">
+            <strong class="metric-val" data-count="5" data-suffix="">5</strong>
+            <span class="metric-label">Languages</span>
+            <p>Kannada, Hindi, Tamil, Telugu, and English across text, voice, and photos.</p>
+          </div>
+          <div class="metric-card" data-reveal data-delay="160">
+            <strong class="metric-val" data-count="3" data-suffix="-Band">3-Band</strong>
+            <span class="metric-label">Quote Check</span>
+            <p>Flags every buyer quote as Loss, Thin, or Safe before it goes out.</p>
+          </div>
+          <div class="metric-card" data-reveal data-delay="240">
+            <strong class="metric-val" data-count="2" data-suffix="">2</strong>
+            <span class="metric-label">Chat Channels</span>
+            <p>Runs directly on WhatsApp and Telegram with no new app for workers to learn.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. ARCHITECTURE & CTA -->
+    <section class="section arch-section" id="architecture">
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <p class="eyebrow dark">How It's Built</p>
+          <h2>Simple stack, easy to test</h2>
+        </div>
+
+        <div class="arch-flow" data-reveal>
+          <div class="arch-node">
+            <span class="arch-tag">1 · Messaging</span>
+            <h3>WhatsApp &amp; Telegram</h3>
+            <p>Webhooks and simulator support text, voice notes, photos, and quick-reply buttons.</p>
+          </div>
+          <div class="arch-sep" aria-hidden="true">→</div>
+          <div class="arch-node">
+            <span class="arch-tag">2 · Language</span>
+            <h3>Sarvam AI + Offline Rules</h3>
+            <p>Reads regional voice and rate-slip photos, with a built-in rule parser as fallback.</p>
+          </div>
+          <div class="arch-sep" aria-hidden="true">→</div>
+          <div class="arch-node highlight">
+            <span class="arch-tag">3 · Pricing</span>
+            <h3>Python Engines</h3>
+            <p><code>landed_cost</code>, <code>delay_risk</code>, <code>should_cost</code>, <code>loss_guard</code>, and <code>ranking</code>.</p>
+          </div>
+        </div>
+
+        <div class="cta-banner" data-reveal>
+          <div>
+            <h2>Try the live simulator</h2>
+            <p>Test sample Peenya factory orders in the console, or link real WhatsApp phones in Setup.</p>
+          </div>
+          <div class="cta-actions">
+            <a class="btn btn-marker btn-lg" href="/">Open Live Console <span aria-hidden="true">→</span></a>
+            <a class="btn btn-outline-light btn-lg" href="/setup">Setup Real Phones</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="landing-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <strong>BhavSetu</strong> · Tech4Bharat 2026
+      </div>
+      <div class="footer-links">
+        <a href="/">Console</a>
+        <a href="/setup">Setup</a>
+        <a href="/privacy">Privacy</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/console/landing.js"></script>
+</body>
+</html>

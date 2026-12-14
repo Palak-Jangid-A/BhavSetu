@@ -1,0 +1,136 @@
+/* BhavSetu Design System Tokens
+   Modern industrial palette: crisp alabaster canvas, midnight navy,
+   cobalt steel, warm amber, crimson red, and emerald green. */
+
+:root {
+  /* Surfaces */
+  --galv: #F1F4F8;
+  --galv-deep: #E2E8F0;
+  --sheet: #FFFFFF;
+  --sheet-elevated: #FFFFFF;
+  --chat: #F4F7FA;
+
+  /* Inks */
+  --ink-deep: #0B1320;
+  --ink: #111C2D;
+  --ink-elevated: #1E293B;
+  --mill: #5A687A;
+  --mill-light: #8A98A9;
+  --rule: #DCE3EC;
+  --rule-soft: #E9EEF4;
+
+  /* Brand & Semantic Accents */
+  --steel: #1D4ED8;
+  --steel-hover: #1E40AF;
+  --steel-soft: #EFF6FF;
+
+  --marker: #F59E0B;
+  --marker-hover: #D97706;
+  --marker-soft: #FEF3C7;
+  --marker-border: #FCD34D;
+
+  --oxide: #DC2626;
+  --oxide-soft: #FEF2F2;
+
+  --moss: #059669;
+  --moss-soft: #ECFDF5;
+
+  --violet: #7C3AED;
+  --violet-soft: #F5F3FF;
+
+  /* Typography */
+  --font: "Archivo", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, "Liberation Mono", monospace;
+  --hand: "Kalam", "Segoe Print", "Bradley Hand", cursive;
+
+  /* Radii */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-bubble: 14px;
+  --radius-panel: 16px;
+  --radius-lg: 20px;
+  --radius-pill: 999px;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(11, 19, 32, 0.04);
+  --shadow-sm: 0 2px 8px rgba(11, 19, 32, 0.05), 0 1px 2px rgba(11, 19, 32, 0.03);
+  --shadow-md: 0 10px 28px rgba(11, 19, 32, 0.08), 0 2px 6px rgba(11, 19, 32, 0.04);
+  --shadow-lg: 0 20px 48px rgba(11, 19, 32, 0.14), 0 4px 12px rgba(11, 19, 32, 0.06);
+  --shadow-marker: 0 6px 20px rgba(245, 158, 11, 0.28);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 280ms;
+  --dur-slow: 600ms;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background: var(--galv);
+  color: var(--ink);
+  font: 400 14.5px/1.5 var(--font);
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  margin: 0;
+  font-stretch: 110%;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+p {
+  margin: 0;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--marker);
+  outline-offset: 2px;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(90, 104, 122, 0.25);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(90, 104, 122, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
