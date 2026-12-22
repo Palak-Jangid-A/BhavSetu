@@ -70,7 +70,7 @@ If you'd rather not keep your laptop on, Part H puts BhavSetu on Render instead.
 
 1. On `/setup`, step 3, enter each teammate's number next to their role and press **Link**. You can also pick their number from the "aren't linked" list.
 2. Each linked phone sends **hi** to the test number. That opens WhatsApp's 24-hour window, and the setup page shows "Open until …".
-3. Press **Send test** next to each one. The phone should get "✅ BhavSetu is connected to this phone".
+3. Press **Send test** next to each one. The phone should get "BhavSetu is connected to this phone".
 4. The console header now says **3 on WhatsApp**. Real contacts get a WhatsApp badge, and you can't type as them in the console, because their replies come from the phone.
 
 To return to full simulation, press **Unlink**.
@@ -80,7 +80,7 @@ To return to full simulation, press **Unlink**.
 WhatsApp only allows free-form messages within 24 hours of a person's last message. Outside that window, BhavSetu sends an approved template instead:
 
 - **bhavsetu_rfq** is a full request for quotation, so a supplier can answer straight away.
-- **bhavsetu_update** is a short "you have an update, reply to see it". The real message is held and sent the moment the person replies. The console shows held messages with 🕓.
+- **bhavsetu_update** is a short "you have an update, reply to see it". The real message is held and sent the moment the person replies. The console shows held messages with a clock mark.
 
 To create them:
 
@@ -127,7 +127,7 @@ Real people get 3 minutes to reply before a reminder, and 2 more minutes before 
 | 4 | (Simulated) Ganesh sends a slip photo; Bharat stays silent. | Photo reading, a confirmation question, a reminder, and then moving on. |
 | 5 | **Kaveri's phone** gets a counter-offer for ₹64,500 and replies "ok 64,500 done". **Lakshmi's phone** is asked for ₹63,000 and an earlier date, and replies "Sorry, 63,500 is final, earlier delivery not possible". | Negotiation within the owner's limits, with no rival prices revealed. |
 | 6 | **Owner's phone** gets the recommendation with buttons and taps **Approve**. | Kaveri's phone gets the purchase order with a link; Lakshmi's gets a polite no. |
-| 7 | Press **Next event** (twice) until **Kaveri's phone** gets "Has it been dispatched?". Kaveri replies "Dispatched today, vehicle KA 01 AB 1234", then "Delivered". | Dispatch watch. The owner's phone gets **Received ✓**; tapping it updates the scorecard. |
+| 7 | Press **Next event** (twice) until **Kaveri's phone** gets "Has it been dispatched?". Kaveri replies "Dispatched today, vehicle KA 01 AB 1234", then "Delivered". | Dispatch watch. The owner's phone gets **Received**; tapping it asks for the check at the gate, then the payment. |
 | 8 | Click **Forward buyer enquiry** in the console (the message is sent as if from the owner's phone), then **Send quote at ₹170**. | The **owner's phone** gets the Loss Guard block in Kannada, with **Send at ₹186**. |
 
 **If anything goes wrong on stage:** press **Unlink** for each phone on `/setup` and run the same story in full simulation. Keep a recorded video as a second fallback.
@@ -150,7 +150,7 @@ Real people get 3 minutes to reply before a reminder, and 2 more minutes before 
 | Phones' messages don't reach BhavSetu | Not subscribed to **messages** (Part D step 3), or the WhatsApp account isn't subscribed to the app: press **Check that real messages can arrive**. If the number shows under "aren't linked", link it. |
 | Error 190 | The access token has expired. Generate a new one, or do Part G. |
 | Error 131030 | That number isn't in the test number's allowed list. Add it under API Setup → To. |
-| 🕓 next to a message | More than 24 hours since that person wrote. BhavSetu sent a template and will deliver the message when they reply. Ask them to send "hi". |
+| Clock mark next to a message | More than 24 hours since that person wrote. BhavSetu sent a template and will deliver the message when they reply. Ask them to send "hi". |
 | Error 132001 | A template isn't approved yet, or not in that language. BhavSetu tries English, then `hello_world`. |
 | Error 131026 | The number isn't on WhatsApp, or it blocked the test number. |
 | "Could not hear that voice note" | No Sarvam key, or the note is over 30 seconds and ffmpeg isn't installed (the Docker image includes it). |

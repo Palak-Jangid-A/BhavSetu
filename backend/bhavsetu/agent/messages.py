@@ -67,7 +67,113 @@ TEMPLATES: dict[str, dict[str, str]] = {
         "hi": "नमस्ते {name} जी, PO {po} डिस्पैच हुआ क्या? गाड़ी नंबर भेज दीजिए।",
         "ta": "வணக்கம் {name}, PO {po} டிஸ்பாட்ச் ஆனதா? வாகன எண் அனுப்பவும்.",
     },
+    "payment_ask": {
+        "en": "Thank you {name}. For PO {po}, {amount} (incl. GST) will be paid {when}. How would you like "
+              "to be paid: bank transfer (NEFT/RTGS) or UPI? Please confirm your account details.",
+        "kn": "ಧನ್ಯವಾದ {name}. PO {po} ಗೆ {amount} (GST ಸೇರಿ) ಪಾವತಿ {when}. ಪಾವತಿ ಹೇಗೆ ಬೇಕು: ಬ್ಯಾಂಕ್ "
+              "ವರ್ಗಾವಣೆ (NEFT/RTGS) ಅಥವಾ UPI? ದಯವಿಟ್ಟು ಖಾತೆ ವಿವರ ದೃಢಪಡಿಸಿ.",
+        "hi": "धन्यवाद {name} जी। PO {po} के लिए {amount} (GST सहित) का भुगतान {when} होगा। भुगतान कैसे "
+              "चाहिए: बैंक ट्रांसफर (NEFT/RTGS) या UPI? कृपया खाते का विवरण पुष्टि करें।",
+        "ta": "நன்றி {name}. PO {po} க்கு {amount} (GST உட்பட) பணம் {when} செலுத்தப்படும். எப்படி "
+              "வேண்டும்: வங்கி பரிமாற்றம் (NEFT/RTGS) அல்லது UPI? கணக்கு விவரங்களை உறுதிப்படுத்தவும்.",
+    },
+    "when_delivery": {
+        "en": "on delivery, after our quality check",
+        "kn": "ಡೆಲಿವರಿ ಮತ್ತು ಗುಣಮಟ್ಟ ಪರಿಶೀಲನೆಯ ನಂತರ",
+        "hi": "डिलीवरी और क्वालिटी जाँच के बाद",
+        "ta": "டெலிவரி மற்றும் தர சோதனைக்குப் பிறகு",
+    },
+    "when_credit": {
+        "en": "within {days} days of delivery",
+        "kn": "ಡೆಲಿವರಿಯಿಂದ {days} ದಿನಗಳ ಒಳಗೆ",
+        "hi": "डिलीवरी के {days} दिनों के भीतर",
+        "ta": "டெலிவரியிலிருந்து {days} நாட்களுக்குள்",
+    },
+    "payment_noted": {
+        "en": "Noted, {name}: payment by {method} to {payee}. You will get the UTR when it is paid.",
+        "kn": "ಸರಿ {name}: {payee} ಗೆ {method} ಮೂಲಕ ಪಾವತಿ. ಪಾವತಿಯಾದಾಗ UTR ಕಳುಹಿಸುತ್ತೇವೆ.",
+        "hi": "ठीक है {name} जी: {payee} को {method} से भुगतान। भुगतान होते ही UTR भेजेंगे।",
+        "ta": "சரி {name}: {payee} க்கு {method} மூலம் பணம். செலுத்தியதும் UTR அனுப்புவோம்.",
+    },
+    "remittance": {
+        "en": "Payment sent for PO {po}: {amount} by {method}, UTR {utr}. Thank you, {name}.",
+        "kn": "PO {po} ಪಾವತಿ ಮಾಡಲಾಗಿದೆ: {method} ಮೂಲಕ {amount}, UTR {utr}. ಧನ್ಯವಾದ {name}.",
+        "hi": "PO {po} का भुगतान हो गया: {method} से {amount}, UTR {utr}। धन्यवाद {name} जी।",
+        "ta": "PO {po} க்கு பணம் அனுப்பப்பட்டது: {method} மூலம் {amount}, UTR {utr}. நன்றி {name}.",
+    },
+    "rejection_note": {
+        "en": "Hello {name}. From PO {po}, {kg} kg was rejected at our gate ({reason}). We will deduct {amount} "
+              "from the payment unless you replace it. Please confirm.",
+        "kn": "ನಮಸ್ಕಾರ {name}. PO {po} ನಿಂದ {kg} ಕೆಜಿ ಮಾಲು ತಿರಸ್ಕರಿಸಲಾಗಿದೆ ({reason}). ಬದಲಿ ಕೊಡದಿದ್ದರೆ ಪಾವತಿಯಿಂದ "
+              "{amount} ಕಡಿತ ಮಾಡುತ್ತೇವೆ. ದಯವಿಟ್ಟು ದೃಢಪಡಿಸಿ.",
+        "hi": "नमस्ते {name} जी। PO {po} में से {kg} किलो माल रिजेक्ट हुआ ({reason})। बदले में माल न मिला तो भुगतान से "
+              "{amount} काटेंगे। कृपया पुष्टि करें।",
+        "ta": "வணக்கம் {name}. PO {po} இல் {kg} கிலோ நிராகரிக்கப்பட்டது ({reason}). மாற்றித் தராவிட்டால் பணத்திலிருந்து "
+              "{amount} கழிக்கப்படும். உறுதிப்படுத்தவும்.",
+    },
+    "short_note": {
+        "en": "Hello {name}. PO {po}: we received {got} t against {qty} t, so we will pay for {got} t "
+              "({amount} less). Please confirm.",
+        "kn": "ನಮಸ್ಕಾರ {name}. PO {po}: {qty} ಟನ್ ಬದಲು {got} ಟನ್ ಬಂದಿದೆ; {got} ಟನ್‌ಗೆ ಮಾತ್ರ ಪಾವತಿ ({amount} ಕಡಿಮೆ). "
+              "ದಯವಿಟ್ಟು ದೃಢಪಡಿಸಿ.",
+        "hi": "नमस्ते {name} जी। PO {po}: {qty} टन की जगह {got} टन मिला, इसलिए {got} टन का ही भुगतान होगा ({amount} कम)। "
+              "कृपया पुष्टि करें।",
+        "ta": "வணக்கம் {name}. PO {po}: {qty} டன்னுக்கு பதில் {got} டன் வந்தது; {got} டன்னுக்கு மட்டும் பணம் "
+              "({amount} குறைவு). உறுதிப்படுத்தவும்.",
+    },
     # ---------------- owner-facing (Kannada first, English gloss) ----------------
+    "inspect": {
+        "en": "Please check the {material} from {name} at the gate. Is the quality OK and is the full {qty} t there?",
+        "kn": "{name} ಅವರ {material} ಅನ್ನು ಗೇಟ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಿ. ಗುಣಮಟ್ಟ ಸರಿಯಿದೆಯೇ, ಪೂರ್ತಿ {qty} ಟನ್ ಬಂದಿದೆಯೇ?",
+    },
+    "ask_reject_kg": {
+        "en": "How many kg were rejected, and why? For example: 120 kg, rusted edges.",
+        "kn": "ಎಷ್ಟು ಕೆಜಿ ತಿರಸ್ಕರಿಸಿದಿರಿ, ಯಾಕೆ? ಉದಾ: 120 kg, ತುಕ್ಕು ಹಿಡಿದ ಅಂಚು.",
+    },
+    "ask_short_qty": {
+        "en": "How much did you receive? For example: 1.9 t.",
+        "kn": "ಎಷ್ಟು ಬಂದಿದೆ? ಉದಾ: 1.9 t.",
+    },
+    "score_update": {
+        "en": "Rating for {name}: {before} → {after} out of 100 ({stars} of 5, {band}). {why}",
+        "kn": "{name} ರೇಟಿಂಗ್: {before} → {after} / 100 ({stars}/5, {band}). {why}",
+    },
+    "payment_approval": {
+        "en": "Pay {name} {amount} for PO {po}, due {due}. Method: {method}, {payee}. Approve the payment?",
+        "kn": "PO {po} ಗೆ {name} ಅವರಿಗೆ {amount} ಪಾವತಿ, {due} ಒಳಗೆ. ವಿಧಾನ: {method}, {payee}. ಪಾವತಿಗೆ ಅನುಮೋದನೆ?",
+    },
+    "payment_link": {
+        "en": "Payment sheet for {name}: {amount} by {method}. Open it, pay from your bank app, then send me the "
+              "UTR (or enter it on the sheet).",
+        "kn": "{name} ಪಾವತಿ ಹಾಳೆ: {method} ಮೂಲಕ {amount}. ತೆರೆದು ಬ್ಯಾಂಕ್ ಆ್ಯಪ್‌ನಿಂದ ಪಾವತಿಸಿ, ನಂತರ UTR ಕಳುಹಿಸಿ.",
+    },
+    "payment_hold_bank": {
+        "en": "Careful: {name} has sent NEW bank details ({new}) that don't match the ones on file ({old}). "
+              "This is how payment fraud happens. Call {name} on the number you already have before paying.",
+        "kn": "ಎಚ್ಚರ: {name} ಹೊಸ ಬ್ಯಾಂಕ್ ವಿವರ ({new}) ಕಳುಹಿಸಿದ್ದಾರೆ, ದಾಖಲೆಯಲ್ಲಿರುವುದಕ್ಕೆ ({old}) ಹೊಂದುತ್ತಿಲ್ಲ. "
+              "ಪಾವತಿ ವಂಚನೆ ಹೀಗೆಯೇ ಆಗುತ್ತದೆ. ಪಾವತಿಸುವ ಮೊದಲು ನಿಮ್ಮ ಬಳಿ ಇರುವ ನಂಬರ್‌ಗೆ ಕರೆ ಮಾಡಿ ಖಚಿತಪಡಿಸಿ.",
+    },
+    "payment_done": {
+        "en": "Recorded: {amount} paid to {name}, UTR {utr}. Remittance advice sent. PO {po} is closed.",
+        "kn": "ದಾಖಲಾಯಿತು: {name} ಅವರಿಗೆ {amount} ಪಾವತಿ, UTR {utr}. ರಸೀದಿ ಕಳುಹಿಸಲಾಗಿದೆ. PO {po} ಮುಗಿದಿದೆ.",
+    },
+    "won_advance": {
+        "en": "{buyer} accepted at {price}/pc. I've sent them a {pct} advance request of {advance} with a payment "
+              "link. The balance of {balance} is due by {due}, 45 days after delivery.",
+        "kn": "{buyer} ಪೀಸ್‌ಗೆ {price} ಒಪ್ಪಿದ್ದಾರೆ. {pct} ಮುಂಗಡ {advance} ಗೆ ಪಾವತಿ ಲಿಂಕ್ ಕಳುಹಿಸಿದ್ದೇನೆ. ಬಾಕಿ {balance} "
+              "{due} ಒಳಗೆ ಬರಬೇಕು (ಡೆಲಿವರಿಯಿಂದ 45 ದಿನ).",
+    },
+    "money_in": {
+        "en": "{amount} received from {buyer} ({what}), UTR {utr}.",
+        "kn": "{buyer} ಅವರಿಂದ {amount} ಬಂದಿದೆ ({what}), UTR {utr}.",
+    },
+    "overdue_owner": {
+        "en": "{buyer} is {days} days late on {amount}. Under the MSMED Act they owe interest of {interest} so far. "
+              "I've sent them a polite reminder.",
+        "kn": "{buyer} {amount} ಪಾವತಿಯಲ್ಲಿ {days} ದಿನ ತಡ. MSMED ಕಾಯ್ದೆಯಂತೆ ಇಲ್ಲಿಯವರೆಗೆ {interest} ಬಡ್ಡಿ ಆಗಿದೆ. "
+              "ವಿನಯದ ನೆನಪೋಲೆ ಕಳುಹಿಸಿದ್ದೇನೆ.",
+    },
+
     "ack_purchase": {
         "en": "OK sir. {qty} t of {material} for the {customer} order. Needed by {need_by} "
               "(order due {due}). I have asked {n} suppliers for rates.",

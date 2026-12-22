@@ -102,6 +102,7 @@ class RfqLine(BaseModel):
     pending: dict | None = None             # what we are waiting for: confirm / counter / date
     rounds: int = 0
     raw_replies: list[str] = Field(default_factory=list)
+    scored: bool = False                    # counted once toward the supplier's response record
 
 
 class PurchaseOrder(BaseModel):
@@ -118,13 +119,17 @@ class PurchaseOrder(BaseModel):
     dispatch_pinged: bool = False
     owner_alerted: bool = False
     delivered_on: date | None = None
+    docs_ok: bool = False                   # GST invoice, e-way bill and test certificate came with the goods
+    inspection: dict | None = None          # owner's check at the gate: accepted, rejected kg, short
+    payment: dict | None = None             # terms, method, payee, amount, status, UTR
+    score_before: float | None = None       # supplier score when the PO went out
 
 
 class PurchaseCase(BaseModel):
     id: str
     kind: Literal["purchase"] = "purchase"
     state: Literal["collecting", "negotiating", "awaiting_approval", "awaiting_dispatch",
-                   "closed", "rejected"] = "collecting"
+                   "awaiting_inspection", "awaiting_payment", "closed", "rejected"] = "collecting"
     created_at: datetime
     owner_text: str
     material: str
@@ -169,6 +174,8 @@ class QuoteCase(BaseModel):
     delivery_date: date
     override_reason: str | None = None
     frozen: bool = False
+    loss_avoided: float = 0.0                        # loss at the price Loss Guard blocked, if a safe price went out
+    receivable: dict | None = None                   # advance and balance: amounts, due dates, reminders, UTRs
 
 
 class TraceEvent(BaseModel):

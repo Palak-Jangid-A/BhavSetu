@@ -62,6 +62,8 @@ class Store:
         with self._lock:
             for table in ("contacts", "messages", "cases", "case_checkpoints", "trace", "counters", "wa_map"):
                 self._db.execute(f"DELETE FROM {table}")
+            # per-case notes belong to the old world (case numbers restart after a reset)
+            self._db.execute("DELETE FROM kv WHERE key = 'owner_pending' OR key LIKE 'priced:%'")
             self._db.commit()
             self._bump()
 

@@ -35,10 +35,10 @@ This note explains how the prototype is put together: who the agents are, where 
 ## A purchase case, step by step
 
 ```
-collecting ──► negotiating ──► awaiting_approval ──► awaiting_dispatch ──► closed
-     │                               │    ▲                 │
-     │                               ▼    │ change          └─► backup supplier (owner's tap)
-     └── widen RFQ to backup      rejected
+collecting ──► negotiating ──► awaiting_approval ──► awaiting_dispatch ──► awaiting_inspection ──► awaiting_payment ──► closed
+     │                               │    ▲                 │                       │                        │
+     │                               ▼    │ change          └─► backup supplier     └─ scorecard updated     └─ held if bank
+     └── widen RFQ to backup      rejected                      (owner's tap)          deductions noted          details changed
 ```
 
 1. **Plan.** From the order book: need-by = customer due date − production days − buffer days.
@@ -50,7 +50,17 @@ collecting ──► negotiating ──► awaiting_approval ──► awaiting_
 7. **Negotiate.** The top two feasible suppliers get a counter-offer from the negotiation policy. If a supplier carries delay risk, BhavSetu also asks for an earlier date. Rival prices are never mentioned.
 8. **Approve.** The owner gets a summary with the reason for the recommendation, plus Approve, Change and Reject buttons.
 9. **Order and watch.** On approval a numbered PO goes out and the others are told politely. On dispatch day the supplier is pinged if dispatch isn't confirmed. On the promised day the owner is alerted and offered the backup supplier.
-10. **Learn.** When the owner confirms receipt, the supplier's on-time record is updated, which feeds the next ranking.
+10. **Agree how to pay.** When the supplier acknowledges the PO, Kharid confirms the amount and terms and asks how they want to be paid. Their bank or UPI details are compared with the ones on file.
+11. **Check at the gate.** When the owner confirms receipt, he taps All good, Some rejected (then the kg and why) or Short quantity (then what arrived). Rejected or short material is deducted from the payment and the supplier is told.
+12. **Learn.** The supplier's record (on time, kg rejected, short deliveries, papers) is updated, and so is their scorecard, which every later RFQ and ranking sees.
+13. **Pay.** The engines work out the amount and the rail; the owner taps Approve payment, gets a payment sheet, pays from his own bank app and sends the UTR. The supplier gets a remittance advice.
+
+## A sale after the quote is accepted
+
+1. **Advance.** A proforma invoice for the advance (30% by default) goes to the buyer with a payment page. Under ₹1 lakh it shows a UPI QR; above, bank details.
+2. **Balance due date.** Delivery date plus the agreed days, capped at 45 (MSMED Act, Section 15).
+3. **Reminders.** Three days before the due date, a polite reminder. A week after it, an overdue notice with the interest owed so far under Section 16. The owner sees both.
+4. **Money in.** A UTR from the buyer (in chat or on the payment page) records the payment and tells the owner.
 
 Every change to a case is saved as a new checkpoint, so a case can be inspected at any step (`GET /api/cases/{id}`) and survives a restart.
 
@@ -66,6 +76,11 @@ Every change to a case is saved as a new checkpoint, so a case can be inspected 
 | Negotiation | accept at or below the owner's target; otherwise counter about 1% lower (rounded down to ₹500), never below the target and never above the ceiling; after the last round, accept if within the ceiling or walk away |
 | Should-cost | material with scrap + machine + labour + outside work + overhead + packing + finance cost of the buyer's payment days |
 | Loss Guard | block below cost, warn below the owner's minimum margin, otherwise OK |
+| Supplier scorecard | Σ weight × part, out of 100: on time 25, quality accepted 25 (0 at 10% rejected), full quantity 10, price vs lowest quote 15 (0 at 5% above), replies to RFQs 10, credit and flexibility 5, papers complete 10. Pulled toward 60 with few deliveries: (n·raw + 3·60)/(n + 3). Stars = score / 20. |
+| Amount payable | q·p + GST on material + freight + loading − (rejected + short) × p × (1 + GST) |
+| Payment rail | UPI up to ₹1,00,000 a payment; NEFT otherwise (no limit); RTGS only if the payee asks and it is ₹2,00,000 or more |
+| Buyer's due date | delivery + agreed days, at most 45; 15 if nothing was agreed (MSMED Act s.15) |
+| Late-payment interest | P × (1 + 3·bank rate/12)^months × (1 + 3·bank rate/12 × days/30) − P (MSMED Act s.16; monthly rests) |
 
 The test vectors in `shared/vectors.json` pin these numbers. For example, the recommended supplier on the demo order has an effective cost of ₹1,34,500 against ₹1,40,600 and ₹1,47,800 for the others. The reference job in the vectors (500 pieces, material at ₹70/kg) loses ₹3,391.66 if quoted at ₹170 a piece.
 
@@ -96,13 +111,19 @@ Guardrails:
 | Still not dispatched on the promised day | Alerts the owner and offers the backup supplier |
 | Sarvam unavailable | Falls back to the offline parser |
 | Owner says `ruko` (stop) | Freezes all open cases until `resume` |
+| Supplier sends new bank details | Holds the payment, warns the owner, and waits for a phone check (a common payment fraud) |
+| Material rejected or short | Deducts it from the payment and tells the supplier |
+| Amount above the UPI limit | Pays by NEFT instead, and says why |
+| Buyer pays late | Reminder before the due date; overdue notice with MSMED Act interest a week after |
 
 ## Human approval points
 
 - Placing a purchase order: owner taps **Approve** (or picks another supplier).
 - Switching to the backup supplier: owner taps **Order from backup**.
 - Sending a quote: owner taps **Send**. A quote below cost is blocked and needs `override: <reason>`. A quote below the minimum margin needs a second confirmation.
-- Confirming receipt: owner taps **Received ✓**, which updates the scorecard.
+- Confirming receipt: owner taps **Received**, then checks the material at the gate, which updates the scorecard.
+- Paying a supplier: owner taps **Approve payment**; BhavSetu only prepares the payment sheet. Money moves only from the owner's own bank or UPI app.
+- Changed bank details: the payment is held until the owner taps **Verified by phone** or **Use old details**.
 
 ## Live WhatsApp mode
 
@@ -120,3 +141,15 @@ Any contact can be switched between simulated and a real phone on `/setup`. For 
 - Move from Meta's test number to the factory's own verified WhatsApp Business number.
 - Native-speaker review of the Kannada, Tamil and Hindi templates.
 - Pilot with two or three Peenya units to replace the fictional data with real supplier records.
+
+## Rules and where they come from
+
+| Rule | Source |
+|---|---|
+| UPI: ₹1 lakh per payment for ordinary payments; higher limits only for specific categories | NPCI, as summarised by [ClearTax](https://cleartax.in/s/upi-transaction-limit) |
+| RTGS minimum ₹2 lakh; NEFT has no limit | RBI payment system rules |
+| Pay a micro or small enterprise within the agreed days, at most 45; 15 days if nothing was agreed | MSMED Act 2006, Section 15 |
+| Late payment: compound interest with monthly rests at three times RBI's bank rate | MSMED Act 2006, Section 16 |
+| RBI bank rate 6.25% from 5 December 2026 | [RBI press release, 4 December 2026](https://www.rbi.org.in/scripts/FS_PressRelease.aspx?fn=2752&prid=64116) |
+
+The bank rate is a setting (`rbi_bank_rate` in the owner policy in `seed.py`). Update it when RBI changes it.

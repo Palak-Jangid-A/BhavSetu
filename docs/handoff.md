@@ -2,6 +2,8 @@
 
 Written 13 Dec 2026, describing the state on 10 Dec. Update anything that has changed since.
 
+> **22 Dec update:** supplier scorecards, payments (terms, check at the gate, payment sheet, UTR, fraud guard), buyer advance and MSMED Act reminders, and icons in place of emojis were added for the final. See [`whats-new.md`](whats-new.md). Tests now: 104 pass.
+
 ## What BhavSetu is
 
 BhavSetu is our Tech4Bharat 2026 prototype for problem 4.1: small factories overpay for raw material and quote orders at a loss. AI agents on WhatsApp ask suppliers for quotes in their own language, pick the best supplier on landed cost plus delivery risk, negotiate within the owner's limits, and block loss-making quotes. Python/FastAPI backend, Sarvam AI for language, WhatsApp Cloud API, and a web console. The code is in `bhavsetu-prototype.zip`. Start with `README.md`, then `docs/go-live.md`.

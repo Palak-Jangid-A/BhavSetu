@@ -34,6 +34,36 @@ const el = (tag, attrs = {}, ...kids) => {
 };
 
 const inr = (n, d = 0) => "₹" + Number(n).toLocaleString("en-IN", { minimumFractionDigits: d, maximumFractionDigits: d });
+/* Line icons (24px grid, stroke = currentColor). No emoji anywhere in the console. */
+const ICONS = {
+  mic: '<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/>',
+  play: '<path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="none"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+  checks: '<path d="M2.5 12.5L7 17l9.5-9.5"/><path d="M11.5 16.5l.5.5 9.5-9.5"/>',
+  clock: '<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/>',
+  alert: '<path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.4v.2"/>',
+  forward: '<path d="M14 5l6 6-6 6"/><path d="M20 11H10a6 6 0 0 0-6 6v2"/>',
+  pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/><path d="M14 6l3 3"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z" fill="currentColor" stroke="none"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  telegram: '<path d="M21 4.5L2.8 11.4l5.8 2 2.2 6.3 3.3-3.9 5.1 3.8z"/><path d="M8.6 13.4l9.3-6.6"/>',
+  whatsapp: '<path d="M4.3 19.7l1.2-3.9a8 8 0 1 1 2.9 2.8z"/><path d="M9.2 8.8c.2 2.6 2.4 5 5.3 5.7l1.1-1.3 1.8.9-.4 1.6c-3.8.3-7.7-3.3-7.6-7.2l1.6-.5.8 1.8z"/>',
+  shield: '<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+  coins: '<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7"/><path d="M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>',
+  scale: '<path d="M12 4v16M6 20h12"/><path d="M5 8h14"/><path d="M5 8l-2.5 6a2.5 2.5 0 0 0 5 0zM19 8l-2.5 6a2.5 2.5 0 0 0 5 0z"/>',
+  bank: '<path d="M3 9l9-5 9 5"/><path d="M5 9v8M9.5 9v8M14.5 9v8M19 9v8M3 20h18"/>',
+  inbox: '<path d="M4 13l2.5-7h11L20 13v6H4z"/><path d="M4 13h4.5l1 2h5l1-2H20"/>',
+};
+function icon(name, cls = "") {
+  const span = document.createElement("span");
+  span.className = `ico ${cls}`.trim();
+  span.setAttribute("aria-hidden", "true");
+  span.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[name] || ""}</svg>`;
+  return span;
+}
+const CHANNEL = { telegram: "Telegram", whatsapp: "WhatsApp" };
+const shortName = (c) => c.name.replace(" (purchase)", "").replace(" (owner)", "");
+
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const dayOf = (iso) => { const [y, m, d] = iso.slice(0, 10).split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)); };
 const fmtDate = (iso) => { const d = dayOf(iso); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
@@ -107,18 +137,21 @@ function render() {
   if (!s) return;
   tickClock();
   $("#model").textContent = `Language: ${s.llm}`;
-  const isLive = (c) => c.channel === "whatsapp" || c.channel === "telegram";
-  const live = s.contacts.filter(isLive).length;
-  $("#live").hidden = !live;
-  $("#live").textContent = `${live} on ${s.contacts.some((c) => c.channel === "telegram") ? "Telegram/WhatsApp" : "WhatsApp"}`;
-  $(".sim-banner").textContent = live
-    ? `Live mode: ${live} contact${live > 1 ? "s are" : " is"} on real WhatsApp or Telegram. The rest are simulated with sample data.`
-    : "Simulation with sample data. Suppliers, buyer and order book are fictional; WhatsApp is simulated unless phones are linked on the setup page.";
+  renderLive(s);
   $("#autopilot").checked = s.autopilot;
   $("#quiet-b").checked = !!(s.personas.sup_b && s.personas.sup_b.silent_after_po);
+  $("#newbank-b").checked = !!(s.personas.sup_b && s.personas.sup_b.new_bank_details);
   const owner = s.contacts.find((c) => c.role === "owner");
   if (owner) {
     $("#unit").textContent = `${owner.profile.unit}, ${owner.profile.area}`;
+    $("#owner-title").textContent = owner.channel === "telegram" ? "Owner's Telegram" : "Owner's WhatsApp";
+    const chan = $("#owner-chan");
+    chan.hidden = !CHANNEL[owner.channel];
+    if (CHANNEL[owner.channel] && chan.dataset.key !== owner.channel) {
+      chan.dataset.key = owner.channel;
+      chan.replaceChildren(icon(owner.channel), "Live");
+      chan.title = `This chat is a real ${CHANNEL[owner.channel]} chat`;
+    }
     $("#owner-sub").textContent = owner.channel === "telegram"
       ? "Live on Telegram. Replies go to the chat."
       : owner.channel === "whatsapp"
@@ -138,6 +171,46 @@ function render() {
     renderChips(S.activeContact, $("#other-chips"));
   }
   renderCase();
+  renderValue(s.value || {});
+  if ($("#scores").open) renderScores();
+}
+
+// Which contacts are on a real phone, by channel: "1 on Telegram", "2 on WhatsApp", with names on hover.
+function renderLive(s) {
+  const box = $("#live");
+  const groups = {};
+  for (const c of s.contacts) if (CHANNEL[c.channel]) (groups[c.channel] ||= []).push(shortName(c));
+  const key = JSON.stringify(groups);
+  const any = Object.keys(groups).length > 0;
+  box.hidden = !any;
+  if (box.dataset.key !== key) {
+    box.dataset.key = key;
+    box.replaceChildren(...Object.entries(groups).map(([chan, names]) =>
+      el("span", { class: `model live ${chan}`, title: `Live on ${CHANNEL[chan]}: ${names.join(", ")}` },
+        icon(chan), `${names.length} on ${CHANNEL[chan]}`)));
+  }
+  const who = Object.entries(groups).map(([chan, names]) => `${names.join(", ")} on ${CHANNEL[chan]}`).join("; ");
+  $(".sim-banner").textContent = any
+    ? `Live mode: ${who}. Everyone else is simulated with sample data.`
+    : "Simulation with sample data. Suppliers, buyer and order book are fictional; WhatsApp is simulated unless phones are linked on the setup page.";
+}
+
+// What BhavSetu has saved or protected so far, in rupees. Only non-zero items show.
+function renderValue(v) {
+  const box = $("#value");
+  const items = [
+    ["coins", "negotiated off quotes", v.negotiated],
+    ["scale", "loss avoided by Loss Guard", v.loss_avoided],
+    ["shield", "payment held: bank details changed", v.fraud_held],
+    ["inbox", "collected from buyers", v.collected],
+    ["clock", "late-payment interest claimable", v.interest],
+  ].filter(([, , n]) => n > 0);
+  const key = JSON.stringify(items);
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.hidden = !items.length;
+  box.replaceChildren(el("span", { class: "value-title" }, "BhavSetu so far"),
+    ...items.map(([ic, label, n]) => el("span", { class: "value-item" }, icon(ic), el("b", {}, inr(n)), ` ${label}`)));
 }
 
 function contactById(id) { return S.state.contacts.find((c) => c.id === id); }
@@ -184,7 +257,7 @@ function messageEl(m, buttonsLive) {
 
   if (m.kind === "voice") {
     const bars = Array.from({ length: 22 }, (_, i) => el("i", { style: `height:${6 + Math.round(14 * Math.abs(Math.sin(i * 1.7 + m.id)))}px` }));
-    bubble.append(el("div", { class: "voice" }, "▶", el("span", { class: "wave", "aria-hidden": "true" }, bars),
+    bubble.append(el("div", { class: "voice" }, icon("play", "play"), el("span", { class: "wave", "aria-hidden": "true" }, bars),
       el("span", { class: "dur" }, `0:0${p.duration || 7}`)));
     bubble.append(el("div", { class: "voice-transcript" }, p.transcript || m.text));
   } else if (m.kind === "image") {
@@ -195,6 +268,7 @@ function messageEl(m, buttonsLive) {
     bubble.append(document.createTextNode(m.text));
   }
   if (m.en) bubble.append(el("span", { class: "gloss" }, m.en));
+  if (p.link_url) bubble.append(el("div", { class: "msg-link" }, el("a", { href: p.link_url, target: "_blank", rel: "noopener" }, icon("link"), p.link_label || "Open the link")));
   if (p.po_url) bubble.append(el("div", {}, el("a", { href: p.po_url, target: "_blank", rel: "noopener" }, "Open the purchase order")));
   else if (m.kind === "po" && m.case_id) bubble.append(el("div", {}, el("a", { href: `/api/cases/${m.case_id}/po`, target: "_blank", rel: "noopener" }, "View PO")));
   if (fromAgent && m.status === "failed" && m.error) {
@@ -213,7 +287,7 @@ function messageEl(m, buttonsLive) {
         class: [primary ? "primary" : "", chosen === b.id ? "chosen" : ""].join(" ").trim() || null,
         disabled: !buttonsLive || !!chosen,
         onclick: () => pressButton(m, b),
-      }, chosen === b.id ? `✓ ${b.title}` : b.title));
+      }, chosen === b.id ? [icon("check"), ` ${b.title}`] : b.title));
     });
     wrap.append(row);
   }
@@ -221,18 +295,19 @@ function messageEl(m, buttonsLive) {
 }
 
 const DELIVERY = {
-  queued: ["🕓", "Held until they reply: more than 24 hours since they last wrote, so a short template was sent first."],
-  sent: ["✓", "Sent to WhatsApp"],
-  delivered: ["✓✓", "Delivered to the phone"],
-  read: ["✓✓", "Read"],
-  failed: ["⚠", "Not delivered"],
+  queued: ["clock", "Held until they reply: more than 24 hours since they last wrote, so a short template was sent first."],
+  sent: ["check", "Sent to the phone"],
+  delivered: ["checks", "Delivered to the phone"],
+  read: ["checks", "Read"],
+  failed: ["alert", "Not delivered"],
 };
 
 function deliveryEl(m) {
   if (!m.status || !DELIVERY[m.status]) return null;
   const [mark, label] = DELIVERY[m.status];
   const title = m.status === "failed" && m.error ? `${label}: ${m.error}` : label;
-  return el("span", { class: `tick-mark ${m.status}`, title, "aria-label": title }, mark);
+  const mk = el("span", { class: `tick-mark ${m.status}`, title, role: "img", "aria-label": title }, icon(mark));
+  return mk;
 }
 
 function slipEl(slip) {
@@ -251,7 +326,8 @@ async function pressButton(m, b) {
 /* ---------------- chips and composers ---------------- */
 
 const QUICK = {
-  owner: ["status", "approve", "ruko", "resume", "override: strategic customer, first order"],
+  owner: ["status", "approve", "ruko", "resume", "override: strategic customer, first order", "scorecard",
+    "paid, UTR HDFCN52026111912345"],
   supplier: ["Sorry sir, no stock this week", "Rs 63,000 per ton + GST, freight 3,000, delivery in 10 days"],
   buyer: [],
 };
@@ -264,7 +340,8 @@ function renderChips(contactId, box) {
   box.dataset.key = key;
   box.replaceChildren();
   for (const s of S.samples.filter((x) => x.contact_id === contactId)) {
-    box.append(el("button", { type: "button", onclick: () => api("/api/sim/send", { contact_id: contactId, sample: s.id }) }, s.label));
+    box.append(el("button", { type: "button", class: "sample", onclick: () => api("/api/sim/send", { contact_id: contactId, sample: s.id }) },
+      s.icon ? icon(s.icon) : null, s.label));
   }
   for (const text of QUICK[contact.role] || []) {
     box.append(el("button", { type: "button", onclick: () => api("/api/sim/send", { contact_id: contactId, text }) }, text));
@@ -289,8 +366,8 @@ function renderTabs() {
       role: "tab", type: "button", "aria-selected": String(c.id === S.activeContact),
       onclick: () => { S.activeContact = c.id; render(); },
     }, el("span", { class: `dot ${dot}` }), c.name.replace(" (purchase)", ""),
-      c.channel === "whatsapp" ? el("span", { class: "wa", title: `Real phone ${c.phone}` }, "WhatsApp")
-        : c.channel === "telegram" ? el("span", { class: "wa", title: "Real Telegram chat" }, "Telegram") : null,
+      CHANNEL[c.channel] ? el("span", { class: `wa ${c.channel}`, title: c.channel === "whatsapp" ? `Real phone ${c.phone}` : "Real Telegram chat" },
+        icon(c.channel), CHANNEL[c.channel]) : null,
       el("span", { class: "lang" }, langName[c.lang] || c.lang)));
   }
   const composer = $(".others .composer");
@@ -301,7 +378,7 @@ function renderTabs() {
   input.disabled = real;
   composer.querySelectorAll("button, label").forEach((b) => { b.toggleAttribute("disabled", real); b.classList.toggle("off", real); });
   input.placeholder = real
-    ? `${active.name} is a real phone (${active.phone}). Replies come from WhatsApp.`
+    ? `${shortName(active)} is a real ${CHANNEL[active.channel]} chat. Replies come from the phone.`
     : `Type as ${active ? active.name.replace(" (purchase)", "") : "this contact"}`;
 }
 
@@ -438,7 +515,7 @@ function purchaseView(c) {
     const q = line.quote;
 
     lanes.append(el("div", { class: `${rowCls} ${pick ? "first" : ""}`, role: "cell" },
-      el("span", { class: "name" }, contact ? contact.name : sid),
+      el("span", { class: "name" }, contact ? contact.name : sid, scoreBadge(sid)),
       el("span", { class: `status ${r?.delay?.misses_deadline ? "bad" : tone}` }, label + extra)));
     lanes.append(el("div", { class: `rate ${rowCls}`, role: "cell" },
       q ? [q.first_rate !== q.rate ? el("s", {}, inr(q.first_rate)) : null, inr(q.rate)] : "–"));
@@ -484,6 +561,20 @@ function purchaseView(c) {
   return frag;
 }
 
+function scoreOf(sid) { return (S.state.scorecards || []).find((c) => c.supplier_id === sid); }
+
+function scoreBadge(sid) {
+  const sc = scoreOf(sid);
+  if (!sc) return null;
+  const weakest = sc.parts.find((p) => p.key === sc.weakest);
+  const band = sc.band.toLowerCase().replace(/[^a-z]+/g, "-");
+  return el("button", {
+    type: "button", class: `score-badge ${band}`, onclick: () => openScores(sid),
+    title: `${sc.score.toFixed(0)}/100, ${sc.band}${sc.provisional ? " (few deliveries yet)" : ""}. Weakest: ${weakest.label.toLowerCase()}, ${weakest.evidence}. Click for the full scorecard.`,
+    "aria-label": `Rated ${sc.stars} out of 5, ${sc.band}`,
+  }, icon("star"), sc.stars.toFixed(1));
+}
+
 function reliability(profile) {
   const n = Math.max(1, profile.deliveries || 0);
   return { onTime: (profile.on_time ?? n) / n, slip: profile.late_slip_days || 0 };
@@ -496,14 +587,13 @@ function addDays(iso, n) {
 }
 
 function stepsEl(c) {
-  const labels = ["Plan", "Ask suppliers", "Read quotes", "Rank", "Negotiate", "Your approval", "PO and dispatch", "Received"];
-  const po = c.po?.dispatch_status;
-  let doneUpTo = { collecting: 1, negotiating: 4, awaiting_approval: 5, awaiting_dispatch: 6, closed: 8, rejected: 5 }[c.state] ?? 1;
+  const labels = ["Plan", "Ask suppliers", "Read quotes", "Rank", "Negotiate", "Your approval", "PO and dispatch", "Check at gate", "Paid"];
+  let doneUpTo = { collecting: 1, negotiating: 4, awaiting_approval: 5, awaiting_dispatch: 6, awaiting_inspection: 7,
+    awaiting_payment: 8, closed: 9, rejected: 5 }[c.state] ?? 1;
   if (c.state === "collecting") {
     const replied = Object.values(c.lines).filter((l) => !["invited", "reminded"].includes(l.status)).length;
     if (replied) doneUpTo = 2;
   }
-  if (po === "received") doneUpTo = 8;
   return el("ol", { class: "steps", "aria-label": "Progress" }, labels.map((t, i) =>
     el("li", { class: i < doneUpTo ? "done" : i === doneUpTo ? "now" : "" }, t)));
 }
@@ -512,14 +602,62 @@ function poCard(c) {
   const po = c.po;
   const sup = contactById(po.supplier_id);
   const stages = ["awaiting", "acknowledged", "dispatched", "delivered", "received"];
-  const at = stages.indexOf(po.dispatch_status);
-  return el("dl", { class: "po-card" },
+  let at = stages.indexOf(po.dispatch_status);
+  if (po.inspection) at = 5;
+  if (po.payment?.status === "paid") at = 6;
+  const card = el("dl", { class: "po-card" },
     el("dt", {}, "Purchase order"), el("dd", {}, el("a", { href: `/api/cases/${c.id}/po`, target: "_blank", rel: "noopener" }, po.number)),
     el("dt", {}, "Supplier"), el("dd", {}, `${sup ? sup.name : po.supplier_id}, ${po.quantity} t at ${inr(po.rate)}/t`),
     el("dt", {}, "Approved by"), el("dd", {}, `${po.approved_by}, ${fmtDate(po.issued_at)} ${fmtTime(po.issued_at)}`),
     el("dt", {}, "Delivery"), el("dd", {}, `Promised ${fmtDate(po.promised)}`,
-      el("ol", { class: "dispatch" }, ["PO sent", "Acknowledged", "Dispatched", "Delivered", "Received"].map((t, i) =>
+      el("ol", { class: "dispatch" }, ["PO sent", "Acknowledged", "Dispatched", "Delivered", "Received", "Checked", "Paid"].map((t, i) =>
         el("li", { class: i <= at ? "done" : "" }, t)))));
+  if (po.inspection) {
+    const i = po.inspection;
+    const bits = [i.late_days ? `${i.late_days} days late` : "on time",
+      i.rejected_kg ? `${i.rejected_kg} kg rejected (${i.reason})` : "nothing rejected",
+      i.short_t > 0.0005 ? `${i.short_t} t short` : "full quantity",
+      i.docs_ok ? "invoice, e-way bill and test certificate received" : "papers missing"];
+    card.append(el("dt", {}, "Check at gate"), el("dd", {}, bits.join(", ")));
+  }
+  const pay = po.payment;
+  if (pay && pay.amount) {
+    const method = { upi: "UPI", neft: "NEFT", rtgs: "RTGS" }[pay.method] || pay.method;
+    const st = { awaiting_approval: "Waiting for your approval", approved: "Approved; waiting for the UTR", on_hold: "On hold",
+      held: "Held: bank details changed", paid: `Paid, UTR ${pay.utr}` }[pay.status] || pay.status;
+    card.append(el("dt", {}, "Payment"), el("dd", { class: `pay-state ${pay.status}` },
+      el("b", {}, inr(pay.amount, 2)), ` by ${method}, due ${fmtDate(pay.due)}. `, st, ". ",
+      el("a", { href: `/pay/${pay.token}`, target: "_blank", rel: "noopener" }, "Payment sheet")));
+  } else if (pay && pay.status) {
+    const label = pay.status === "asked" ? "Asked how they want to be paid" :
+      `Agreed: ${({ upi: "UPI", neft: "NEFT", rtgs: "RTGS" })[pay.method] || ""} to ${maskPayee(pay.payee || {})}`;
+    card.append(el("dt", {}, "Payment"), el("dd", { class: pay.bank_changed ? "pay-state held" : "" },
+      label, pay.bank_changed ? ". Bank details changed: held for your check." : ""));
+  }
+  return card;
+}
+
+function maskPayee(p) {
+  if (p.account) return `${p.bank || p.ifsc || ""} A/c ••${p.account.slice(-4)}`.trim();
+  if (p.upi) return `UPI ${p.upi}`;
+  return "details not on file";
+}
+
+function receivableCard(q) {
+  const r = q.receivable;
+  const st = (s) => ({ requested: "requested", received: "received", open: "open" })[s] || s;
+  const rows = [
+    ["Order value", `${inr(r.total, 2)} incl. GST (${r.invoice})`],
+    ["Advance", [el("b", {}, inr(r.advance)), ` (${Math.round(r.pct * 100)}%) ${st(r.advance_status)}`,
+      r.advance_utr ? `, UTR ${r.advance_utr}` : "", " · ",
+      el("a", { href: `/pay/${r.tokens.advance}`, target: "_blank", rel: "noopener" }, "payment page")]],
+    ["Balance", [el("b", {}, inr(r.balance, 2)), ` due ${fmtDate(r.balance_due)}, ${st(r.balance_status)}`,
+      r.balance_utr ? `, UTR ${r.balance_utr}` : "", " · ",
+      el("a", { href: `/pay/${r.tokens.balance}`, target: "_blank", rel: "noopener" }, "payment page")]],
+  ];
+  if (r.reminders.length) rows.push(["Reminders", r.reminders.map((x) => x === "pre" ? "3 days before due" : "overdue notice").join(", ")]);
+  if (r.interest > 0) rows.push(["MSMED Act interest", `${inr(r.interest, 2)} (Section 16: 3x RBI bank rate, compounded monthly)`]);
+  return el("dl", { class: "po-card receivable" }, rows.flatMap(([k, v]) => [el("dt", {}, k), el("dd", {}, v)]));
 }
 
 function quoteView(q) {
@@ -555,7 +693,44 @@ function quoteView(q) {
   frag.append(table);
 
   frag.append(el("p", { class: "notes" }, `Delivery promised: ${fmtDate(q.delivery_date)}. Quote valid 7 days, with a material price clause.`));
+  if (q.receivable) frag.append(receivableCard(q));
   return frag;
+}
+
+/* ---------------- scorecards ---------------- */
+
+const PART_SHORT = { delivery: "On time", quality: "Quality", quantity: "Quantity", price: "Price", response: "Replies",
+  terms: "Credit", documents: "Papers" };
+
+function openScores(focus) {
+  S.focusScore = focus || null;
+  renderScores();
+  const d = $("#scores");
+  if (!d.open) d.showModal();
+}
+
+function renderScores() {
+  const cards = S.state?.scorecards || [];
+  const body = $("#scores-body");
+  const key = JSON.stringify(cards) + S.focusScore;
+  if (body.dataset.key === key) return;
+  body.dataset.key = key;
+  if (!cards.length) { body.replaceChildren(el("p", { class: "empty" }, "No suppliers yet.")); return; }
+  const parts = cards[0].parts.map((p) => p.key);
+  const head = el("tr", {}, el("th", { scope: "col" }, "Supplier"), el("th", { scope: "col" }, "Rating"),
+    parts.map((k) => el("th", { scope: "col" }, PART_SHORT[k], el("small", {}, ` ${cards[0].parts.find((p) => p.key === k).weight}`))));
+  const rows = cards.map((c) => {
+    const band = c.band.toLowerCase().replace(/[^a-z]+/g, "-");
+    return el("tr", { class: c.supplier_id === S.focusScore ? "focus" : null },
+      el("th", { scope: "row" }, c.name, c.provisional ? el("small", { class: "prov" }, "few deliveries yet") : null),
+      el("td", {}, el("span", { class: `score-badge ${band}` }, icon("star"), c.stars.toFixed(1)),
+        el("span", { class: "score-num" }, `${c.score.toFixed(0)}/100 · ${c.band}`)),
+      c.parts.map((p) => el("td", { class: p.key === c.weakest ? "weak" : null, title: `${p.label}: ${p.evidence} (${p.points} of ${p.weight} points)` },
+        el("span", { class: "meter" }, el("i", { style: `width:${Math.round(p.value * 100)}%` })),
+        el("span", { class: "meter-num" }, `${Math.round(p.value * 100)}`))));
+  });
+  body.replaceChildren(el("table", { class: "scores" }, el("thead", {}, head), el("tbody", {}, rows)),
+    el("p", { class: "notes" }, "Numbers are out of 100 for each parameter; small numbers under the headings are the weights. The weakest parameter for each supplier is outlined."));
 }
 
 /* ---------------- trace ---------------- */
@@ -588,6 +763,10 @@ function wireControls() {
   });
   $("#autopilot").addEventListener("change", (e) => api("/api/sim/autopilot", { on: e.target.checked }));
   $("#quiet-b").addEventListener("change", (e) => api("/api/sim/persona", { contact_id: "sup_b", silent_after_po: e.target.checked }));
+  $("#newbank-b").addEventListener("change", (e) => api("/api/sim/persona", { contact_id: "sup_b", new_bank_details: e.target.checked }));
+  $("#open-scores").addEventListener("click", () => openScores());
+  $("#close-scores").addEventListener("click", () => $("#scores").close());
+  $("#scores").addEventListener("click", (e) => { if (e.target === $("#scores")) $("#scores").close(); });
   $("#gloss").addEventListener("change", (e) => { document.body.classList.toggle("no-gloss", !e.target.checked); render(); });
   $("#case-select").addEventListener("change", (e) => { S.selectedCase = e.target.value; render(); });
   $("#reset").addEventListener("click", async () => {

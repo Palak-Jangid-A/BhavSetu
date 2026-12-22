@@ -250,7 +250,7 @@ async function testMessage(contact, btn) {
   try {
     const r = await api("/api/setup/test-message", { contact_id: contact.id });
     const st = r.message?.status;
-    btn.textContent = st === "sent" ? "Sent ✓" : st === "queued" ? "Template sent, waiting for hi" : "Not sent";
+    btn.textContent = st === "sent" ? "Sent" : st === "queued" ? "Template sent, waiting for hi" : "Not sent";
     if (st === "failed") alertBox(r.message.error || "WhatsApp did not accept the message.");
   } catch (err) {
     btn.textContent = "Send test";

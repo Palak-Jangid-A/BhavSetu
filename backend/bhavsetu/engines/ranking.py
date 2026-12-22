@@ -23,6 +23,7 @@ class SupplierOption:
     on_time: float
     slip_days: float
     estimated_fields: tuple[str, ...] = ()   # e.g. ("freight",) when we filled a gap from the profile
+    score: float = 0.0                       # supplier scorecard, 0..100 (breaks ties; never changes rupees)
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,7 @@ class RankedOption:
             "delay": self.delay.as_dict(),
             "effective": r2(self.effective),
             "estimated_fields": list(o.estimated_fields),
+            "score": r2(o.score),
         }
 
 
@@ -78,7 +80,7 @@ def rank_options(options: list[SupplierOption], need_by: date, cost_per_day: flo
         )
         for o in options
     ]
-    ranked.sort(key=lambda r: (r.delay.misses_deadline, r.effective, r.landed.total))
+    ranked.sort(key=lambda r: (r.delay.misses_deadline, r.effective, r.landed.total, -r.option.score))
     if not ranked:
         return Ranking(need_by, [], None, "No quotes to compare yet.")
 

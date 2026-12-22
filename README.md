@@ -13,10 +13,13 @@ The owner sends one Kannada voice note: "Need 2 tonnes of 2 mm MS sheet for the 
 5. Ranks the quotes on **landed cost plus the expected cost of a late delivery**, so it recommends the option that is best for the factory, not just the cheapest.
 6. Negotiates within limits the owner set. It never reveals one supplier's price to another.
 7. Asks the owner to approve. **Nothing is ordered without the owner's tap.**
-8. Sends the purchase order and watches the dispatch. If the supplier goes quiet, it alerts the owner and offers the backup supplier.
-9. Updates the supplier's on-time scorecard when the material arrives.
+8. Sends the purchase order, agrees how the supplier wants to be paid, and watches the dispatch. If the supplier goes quiet, it alerts the owner and offers the backup supplier.
+9. Asks the owner to check the material at the gate (quality, quantity, papers), deducts anything rejected or short, and updates the supplier's **7-part scorecard**.
+10. Works out what is owed and by which rail (UPI only up to ₹1 lakh, so this one goes by NEFT), asks the owner to approve, and gives a **payment sheet**. When the owner sends the UTR, the supplier gets a remittance advice. If the supplier's bank details ever change, **the payment is held** until the owner confirms by phone.
 
 Then the owner forwards a buyer's enquiry for 500 brackets at ₹170 each. BhavSetu prices the job from the material it just bought and **blocks the quote, because ₹170 loses ₹979**. It also shows the lowest safe price. The owner can still override, with a reason that is logged.
+
+When the buyer accepts, BhavSetu sends a **30% advance request with a payment page (UPI QR)**, tracks the balance against the **MSMED Act's 45-day limit**, reminds the buyer three days before it is due, and, if they are late, tells them the **interest they owe under Section 16** (three times RBI's bank rate, compounded monthly).
 
 Every rupee is computed by deterministic, unit-tested engines. The language model only reads and writes language, and a guardrail rejects any rewrite that changes a number.
 
@@ -65,7 +68,7 @@ pip install -r requirements.txt
 uvicorn bhavsetu.agent.app:app --port 8000
 ```
 
-**Run the tests** (88 tests, a few seconds, no network needed; Sarvam, Telegram and Meta are replaced by mock servers):
+**Run the tests** (104 tests, a few seconds, no network needed; Sarvam, Telegram and Meta are replaced by mock servers):
 
 ```bash
 cd backend
@@ -82,36 +85,38 @@ The console has three columns.
 | Column | What it shows |
 |---|---|
 | **Owner's chat** (left) | The owner's chat with BhavSetu, with tap-to-reply buttons for Approve, Change and Reject. When the owner is linked to a real Telegram chat, replies go to that phone too. |
-| **Case board** (middle) | The current case. For a purchase, each supplier gets a lane showing rate, landed cost plus delay risk, and a delivery ruler against the need-by date. For a quote, it shows the cost build-up and the Loss Guard scale. Underneath are the suppliers' and buyer's chats. |
+| **Case board** (middle) | The current case. For a purchase, each supplier gets a lane showing rate, rating, landed cost plus delay risk, and a delivery ruler against the need-by date; below it, the PO, the check at the gate and the payment. For a quote, it shows the cost build-up, the Loss Guard scale and, once won, the advance and balance. A strip on top adds up what BhavSetu saved or protected. **Supplier scorecards** opens every supplier's 7-part rating. Underneath are the suppliers' and buyer's chats. |
 | **What the agents are doing** (right) | A live trace of every plan, tool call, engine result, recovery step, guardrail and approval, with filters for plan, language, engines, recovery, guardrail and approval. |
 
 Header controls:
 
 - **+1 hour / +1 day / Next event** move the business clock. *Next event* jumps straight to the next dispatch or delivery.
 - **Suppliers reply automatically** turns the scripted supplier personas on or off. Turn it off to type supplier replies yourself.
-- **Kaveri goes quiet after PO** makes the chosen supplier stop answering after the purchase order, to show the dispatch watch and the switch to the backup supplier.
+- **Demo scenarios** has two extra situations: **Kaveri goes quiet after PO** (dispatch watch and the switch to the backup supplier) and **Kaveri sends new bank details** (the payment fraud guard).
 - **English gloss** shows or hides the English translation under each message.
 - **Language: Sarvam 105B** shows which reader is active (or the offline parser when no key is set).
 - **Reset demo** starts again from a fresh day. Telegram links are kept.
 - **Setup** opens the setup page (admin only; it shows account details, so keep it off screen when presenting).
-- When contacts are linked to real chats, the header shows how many are live, and each message to a real chat shows ✓ sent or ⚠ not delivered.
+- When contacts are linked to real chats, the header shows how many are live **on each channel** ("2 on Telegram", "1 on WhatsApp"; hover for names), the banner names who is where, and each message to a real chat shows a sent, delivered or not-delivered mark.
 
 ---
 
-## Demo script (about 4 minutes)
+## Demo script (about 5 minutes)
 
 | # | Do this | What to point out |
 |---|---|---|
-| 1 | Click **🎤 Owner voice note (Kannada)**. | The plan appears in the trace. Need-by is the customer due date minus production days minus buffer. |
+| 1 | Click **Owner voice note (Kannada)**. | The plan appears in the trace. Need-by is the customer due date minus production days minus buffer. |
 | 2 | Watch the supplier tabs fill up (about 30 s). | Each RFQ is in the supplier's language. Kaveri replies with a Tamil voice note and Ganesh with a photo of a handwritten slip. The photo was read at 0.82 confidence, below 0.9, so BhavSetu asks Ganesh to confirm. Bharat never answers: it gets one reminder and the agent moves on with three quotes. |
-| 3 | Look at the case board. | Ganesh is cheapest on paper but arrives after the need-by date. Lakshmi is cheaper than Kaveri but late 40% of the time, which is worth about ₹9,600 of risk on this order. Kaveri is countered from ₹65,000 down to ₹64,500 and accepts. Lakshmi refuses an earlier date. |
-| 4 | Tap **Approve Kaveri** in the owner's chat. | The PO goes out (open it from the link). The two suppliers not chosen get a polite "not this time". |
-| 5 | Click **Next event** twice. | Dispatch, then delivery. Tap **Received ✓**. The scorecard updates: Kaveri is now on time 19 of 21. |
-| 6 | Click **📨 Forward buyer enquiry**. | The quote is priced from the landed material cost of the PO just placed (₹66.75/kg), not a guess. The proposed price is ₹193. |
-| 7 | Click **✍️ Send quote at ₹170**. | **Loss Guard blocks it.** ₹170 loses ₹979, and the lowest safe price is ₹185.71. Type `override: strategic customer, first order` to send anyway (the reason is logged), or tap **Send at ₹186**. |
-| 8 | Optional: reset, tick **Kaveri goes quiet after PO**, and repeat steps 1, 4 and 5. | On dispatch day the agent pings Kaveri. At noon on the promised day it alerts the owner and offers **Order from backup**. |
+| 3 | Look at the case board. Click **Supplier scorecards**. | Ganesh is cheapest on paper but arrives after the need-by date. Lakshmi is late 40% of the time, worth about ₹9,600 of risk. Kaveri is countered from ₹65,000 to ₹64,500 and accepts. Each supplier's star rating comes from 7 parameters in their own record: delivery, quality, quantity, price, replies, credit, papers. |
+| 4 | Tap **Approve Kaveri** in the owner's chat. | The PO goes out. Kaveri is asked how they want to be paid and confirms NEFT to the account on file. |
+| 5 | Click **Next event** twice, then tap **Received**, then **All good**. | Dispatch, delivery, the check at the gate. The scorecard updates (on time, nothing rejected, papers complete). |
+| 6 | Tap **Approve payment**, open the payment sheet, then tap the chip **paid, UTR …**. | ₹1,56,720 incl. GST goes by NEFT because UPI stops at ₹1 lakh. Kaveri gets a remittance advice with the UTR. |
+| 7 | Click **Forward buyer enquiry**, then **Send quote at ₹170**. | **Loss Guard blocks it.** ₹170 loses ₹979, and the lowest safe price is ₹185.71. Tap **Send at ₹186**. |
+| 8 | Open the buyer tab and click **Buyer accepts**. | A 30% advance request goes out with a payment page and UPI QR; the buyer pays it. |
+| 9 | Click **Next event** twice. | A reminder 3 days before the balance is due, then a week late, an overdue notice with MSMED Act interest (₹280 on ₹76,818). The buyer pays. |
+| 10 | Optional: reset, tick **Demo scenarios → Kaveri sends new bank details**, run steps 1–5. | The owner is warned the moment the account changes, and the payment is held until he confirms by phone or keeps the old account. |
 
-You can also type as any party, for example `status`, `ruko` (pause everything), `resume`, or a supplier reply such as `Rs 63,000 per ton + GST, freight 3,000, delivery in 10 days`. If you send `ruko` or `stop` during rehearsal, send `resume` (or press **Reset demo**) before the real run.
+You can also type as any party, for example `status`, `scorecard` (all suppliers' ratings), `ruko` (pause everything), `resume`, `paid, UTR <number>`, or a supplier reply such as `Rs 63,000 per ton + GST, freight 3,000, delivery in 10 days`. After **Some rejected**, reply with the weight and reason, for example `120 kg, rusted edges`; after **Short quantity**, the amount received, for example `1.9 t`. If you send `ruko` or `stop` during rehearsal, send `resume` (or press **Reset demo**) before the real run.
 
 ---
 
@@ -173,6 +178,8 @@ Anything not linked stays simulated. You can also link chats without typing `/li
 | Part | In this prototype |
 |---|---|
 | Cost, ranking, delay-risk, negotiation and Loss Guard engines | **Real.** Deterministic Python with unit tests. The test vectors in `shared/vectors.json` can be reused by the website. |
+| Supplier scorecard, payment and MSMED Act engines | **Real.** Deterministic Python with unit tests: 7-part rating, amount payable with deductions, UPI/NEFT/RTGS choice, 45-day due date, Section 16 interest. |
+| Payments | **BhavSetu never moves money.** It prepares the payment sheet (bank details or UPI QR), the owner pays from their own bank or UPI app, and the UTR is recorded. Bank and UPI details are sample data; set `OWNER_UPI_ID` to show your own UPI ID on the buyer's page. |
 | Agent orchestration (plan, act, remember, recover, ask for approval) | **Real.** A checkpointed state machine in SQLite. Every step is saved, so a case survives a restart. |
 | Understanding messages | **Offline rule-based parser as fallback.** **Sarvam 105B** is the primary reader when a key is set, with automatic fallback to the parser. |
 | Voice notes | Demo voice notes carry a stored transcript. With a Sarvam key, real voice notes (from Telegram or the console mic) are transcribed by **Sarvam Saaras v4**. Notes over 30 seconds are split first. |
@@ -223,8 +230,10 @@ Each run writes `accuracy/report.md` with per-field accuracy and every miss. The
 ```
 bhavsetu-prototype/
 ├── backend/
-│   ├── bhavsetu/engines/   landed cost, delay risk, ranking, negotiation, should-cost + Loss Guard, savings
-│   ├── bhavsetu/agent/     Munim (orchestrator), language layer, Sarvam (chat, speech, vision),
+│   ├── bhavsetu/engines/   landed cost, delay risk, ranking, negotiation, should-cost + Loss Guard, savings,
+│   │                       supplier scorecard, payments (rails, deductions, MSMED Act due dates and interest)
+│   ├── bhavsetu/agent/     Munim (orchestrator), cashflow (check at the gate, paying, getting paid),
+│   │                       language layer, Sarvam (chat, speech, vision),
 │   │                       Telegram and WhatsApp channels, router, simulator, FastAPI app
 │   ├── accuracy/           reading-accuracy kit: typed test sets, real-recordings manifest, report
 │   └── tests/              engine, flow, adapter, Telegram, live WhatsApp and API tests
@@ -256,6 +265,7 @@ All settings are environment variables, or lines in `.env`. See `.env.example` f
 | `BHAVSETU_DEMO_TODAY` | today | Pins the demo date, e.g. `2026-12-01`. |
 | `RFQ_REPLY_WINDOW_SEC` / `RFQ_GRACE_SEC` | 15 / 15 | How long to wait before reminding a silent simulated supplier, and before moving on. Seconds, so the demo runs fast. |
 | `LIVE_REPLY_WINDOW_SEC` / `LIVE_GRACE_SEC` | 180 / 120 | The same waits when a real supplier on Telegram or WhatsApp is involved. |
+| `OWNER_UPI_ID` / `OWNER_PAYEE_NAME` | (empty) | Your own UPI ID and name for the buyer's payment page, so the QR opens a real UPI app with the amount filled in. Nobody has to pay. Empty = a sample ID. |
 | `TELEGRAM_BOT_TOKEN` | (empty) | Token from @BotFather. Turns on the Telegram channel. |
 | `TELEGRAM_LINK_CODE` | (empty) | A password. People send `/link <id> <code>` to connect their chat to a contact. |
 | `BHAVSETU_TELEGRAM_LINKS` | (empty) | Link chats yourself, e.g. `owner=123456789;sup_b=987654321` (Telegram chat ids). |

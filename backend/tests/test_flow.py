@@ -111,10 +111,25 @@ def test_approve_po_dispatch_delivery_and_scorecard(w):
     assert purchase_case(w).po.dispatch_status == "delivered"
     check = last_to(w, "owner")
     assert check["buttons"][0]["id"] == f"received:{case.id}"
-    w.munim.inbound("owner", "Received ✓", "button", button_id=f"received:{case.id}")
-    assert purchase_case(w).state == "closed"
+    w.munim.inbound("owner", "Received", "button", button_id=f"received:{case.id}")
+    assert purchase_case(w).state == "awaiting_inspection"
+    assert [b["id"] for b in last_to(w, "owner")["buttons"]][0] == f"qc_ok:{case.id}"
+    w.munim.inbound("owner", "All good", "button", button_id=f"qc_ok:{case.id}")
     sup_b = w.store.contact("sup_b").profile
-    assert sup_b["deliveries"] == 21 and sup_b["on_time"] == 19
+    assert sup_b["deliveries"] == 21 and sup_b["on_time"] == 19 and sup_b["docs_ok"] == 21
+    case = purchase_case(w)
+    assert case.state == "awaiting_payment"
+    pay = case.po.payment
+    assert pay["amount"] == 156720 and pay["method"] == "neft"            # 1,29,000 + 18% GST + 3,500 + 1,000
+    assert pay["payee"]["account"] == "000012345678" and not pay["bank_changed"]
+    w.munim.inbound("owner", "", "button", button_id=f"pay_ok:{case.id}")
+    link = last_to(w, "owner")
+    assert link["payload"]["link_url"] == f"/pay/{pay['token']}"
+    w.munim.inbound("owner", "paid, UTR HDFCN52026111912345")
+    case = purchase_case(w)
+    assert case.state == "closed" and case.po.payment["utr"] == "HDFCN52026111912345"
+    remittance = last_to(w, "sup_b")
+    assert remittance["payload"]["type"] == "remittance" and "HDFCN52026111912345" in remittance["text"]
 
 
 def test_dispatch_watch_alerts_owner_and_switches_to_backup(w):

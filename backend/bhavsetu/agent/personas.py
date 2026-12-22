@@ -35,6 +35,7 @@ class Persona:
     delay_sec: float
     date_flexible: bool = False
     silent_after_po: bool = False
+    new_bank_details: bool = False          # sends a different account for payment (to show the fraud guard)
 
 
 PERSONAS: dict[str, Persona] = {
@@ -70,6 +71,9 @@ class PersonaEngine:
 
     # ---------- reactions to outbound messages ----------
     def on_outbound(self, msg: OutMessage, now: datetime) -> None:
+        if msg.contact_id.startswith("buyer"):
+            self._buyer(msg, now)
+            return
         p = self.personas.get(msg.contact_id)
         if not p or p.rate is None:
             return
@@ -91,6 +95,8 @@ class PersonaEngine:
                 return
             delivery = msg.payload.get("delivery", "")
             self.schedule(Scheduled(at, p.contact_id, f"PO received sir. Delivery {delivery} confirmed."))
+        elif t == "payment_ask":
+            self.schedule(Scheduled(at, p.contact_id, self._payment_details(p), en=None))
         elif t == "dispatch_ping" and not p.silent_after_po:
             self.schedule(Scheduled(at, p.contact_id, "Sorry sir, dispatched today. Vehicle KA 02 MN 7781."))
 
@@ -118,6 +124,29 @@ class PersonaEngine:
                              en=f"Photo of a handwritten slip: {ocr}")
         text = f"Sir, MS sheet 2mm {rate} per ton + GST, freight 4,500, loading 1,000, delivery {_d(delivery)}."
         return Scheduled(at, p.contact_id, text, en=text)
+
+    @staticmethod
+    def _payment_details(p: Persona) -> str:
+        if p.contact_id == "sup_b":
+            if p.new_bank_details:
+                return ("Sir, please pay to our new account: Kaveri Metals, Demo Bank Chennai, A/c 000099887766, "
+                        "IFSC DEMO0009911. NEFT.")
+            return "NEFT is fine sir. Same account: Kaveri Metals, Demo Bank Hosur, A/c 000012345678, IFSC DEMO0001234."
+        if p.contact_id == "sup_a":
+            return "UPI pls sir: srilakshmisteels@demo"
+        return "NEFT sir. A/c 000011112222, IFSC DEMO0003333."
+
+    def _buyer(self, msg: OutMessage, now: datetime) -> None:
+        """The buyer pays the advance soon after the request, and the balance only after the overdue notice."""
+        t = msg.payload.get("type")
+        if t == "advance_request" and (msg.case_id, "advance") not in self.sent:
+            self.sent.add((msg.case_id, "advance"))
+            self.schedule(Scheduled(now + timedelta(seconds=6), msg.contact_id,
+                                    "Advance paid by UPI. UTR 433912345678."))
+        elif t == "overdue_notice" and (msg.case_id, "balance") not in self.sent:
+            self.sent.add((msg.case_id, "balance"))
+            self.schedule(Scheduled(now + timedelta(seconds=8), msg.contact_id,
+                                    "Sorry for the delay. Balance paid today by NEFT, UTR SBINR52026123456."))
 
     def _counter_reply(self, p: Persona, payload: dict, at: datetime) -> Scheduled:
         ask = payload.get("ask_rate")
@@ -152,4 +181,5 @@ class PersonaEngine:
         elif po_status == "dispatched" and today >= promised and (case_id, "delivered") not in self.sent:
             self.sent.add((case_id, "delivered"))
             self.schedule(Scheduled(now + timedelta(seconds=3), supplier_id,
-                                    "Delivered sir. 2 ton unloaded at your gate."))
+                                    "Delivered sir. 2 ton unloaded at your gate. Invoice, e-way bill and test "
+                                    "certificate given to your supervisor."))

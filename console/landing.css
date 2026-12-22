@@ -1015,3 +1015,6 @@
     padding: 26px 22px;
   }
 }
+
+/* inline line icons (no emoji) */
+.ico { display: inline-block; width: 1em; height: 1em; vertical-align: -0.14em; }

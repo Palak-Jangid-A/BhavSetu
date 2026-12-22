@@ -32,14 +32,22 @@
       <label class="switch" title="Simulated suppliers reply on their own">
         <input type="checkbox" id="autopilot"> <span>Suppliers reply automatically</span>
       </label>
-      <label class="switch" title="Kaveri Metals stops answering after the PO, to show the dispatch watch">
-        <input type="checkbox" id="quiet-b"> <span>Kaveri goes quiet after PO</span>
-      </label>
+      <details class="scenarios">
+        <summary class="ghost" title="Extra situations to show during the demo">Demo scenarios</summary>
+        <div class="menu">
+          <label class="switch" title="Kaveri Metals stops answering after the PO, to show the dispatch watch">
+            <input type="checkbox" id="quiet-b"> <span>Kaveri goes quiet after PO</span>
+          </label>
+          <label class="switch" title="Kaveri Metals asks to be paid into a different account, to show the payment fraud guard">
+            <input type="checkbox" id="newbank-b"> <span>Kaveri sends new bank details</span>
+          </label>
+        </div>
+      </details>
       <label class="switch" title="Show the English translation under each message">
         <input type="checkbox" id="gloss" checked> <span>English gloss</span>
       </label>
       <span class="model" id="model" title="What reads and writes language. Every rupee is computed by the engines.">–</span>
-      <span class="model live" id="live" hidden title="Contacts linked to real phones on the setup page"></span>
+      <span class="live-group" id="live" hidden></span>
       <a class="ghost" href="/console/landing.html">Story</a>
       <a class="ghost" href="/setup">Setup</a>
       <button class="ghost danger" id="reset">Reset demo</button>
@@ -54,12 +62,13 @@
         <div class="phone-head">
           <div class="avatar">M</div>
           <div><h2 id="owner-title">Owner's WhatsApp</h2><p id="owner-sub">Chat with BhavSetu, in Kannada</p></div>
+          <span class="chan-badge" id="owner-chan" hidden></span>
         </div>
         <div class="chat" id="owner-chat" tabindex="0" aria-label="Owner chat"></div>
         <div class="chips" id="owner-chips"></div>
         <form class="composer" data-contact="owner">
           <input type="text" name="text" placeholder="Type as the owner, e.g. status" autocomplete="off" aria-label="Owner message">
-          <button type="button" class="icon mic" title="Record a voice note (needs a Sarvam key)" aria-label="Record voice note">🎤</button>
+          <button type="button" class="icon mic" title="Record a voice note (needs a Sarvam key)" aria-label="Record voice note"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></button>
           <button type="submit" class="send">Send</button>
         </form>
       </div>
@@ -69,7 +78,9 @@
       <div class="case-switch">
         <h2 id="board-title">Case</h2>
         <select id="case-select" aria-label="Choose a case"></select>
+        <button type="button" class="scores-btn" id="open-scores">Supplier scorecards</button>
       </div>
+      <div class="value-strip" id="value" hidden aria-live="polite"></div>
       <div id="case-view" class="case-view"></div>
 
       <div class="phone others">
@@ -78,7 +89,7 @@
         <div class="chips" id="other-chips"></div>
         <form class="composer" data-contact="">
           <input type="text" name="text" placeholder="Type as this supplier" autocomplete="off" aria-label="Supplier message">
-          <label class="icon" title="Send a photo as this contact">📷<input type="file" accept="image/*" hidden id="photo-input"></label>
+          <label class="icon" title="Send a photo as this contact" aria-label="Send a photo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" accept="image/*" hidden id="photo-input"></label>
           <button type="submit" class="send">Send</button>
         </form>
       </div>
@@ -95,6 +106,16 @@
       <ol id="trace" class="trace-list" aria-live="polite"></ol>
     </section>
   </main>
+
+  <dialog id="scores" aria-labelledby="scores-title">
+    <div class="dialog-head">
+      <h2 id="scores-title">Supplier scorecards</h2>
+      <button type="button" class="close" id="close-scores" aria-label="Close">Close</button>
+    </div>
+    <p class="dialog-lead">Each supplier is rated from your own records: every RFQ, quote, delivery and check at the gate. Hover a bar to see the evidence.</p>
+    <div id="scores-body"></div>
+    <p class="dialog-foot">Weights add up to 100. A supplier with fewer than 5 deliveries is pulled toward 60 until there is more evidence, so one lucky order can't make them preferred. Ratings decide who is trusted; the rupee ranking still decides who is cheapest overall.</p>
+  </dialog>
 
   <script src="/console/app.js"></script>
 </body>

@@ -17,6 +17,7 @@ from ..engines import (
     JobSpec, NegotiationPolicy, QuoteTerms, SupplierOption, assert_within_policy, inr, loss_guard,
     need_by_date, next_counter, rank_options, should_cost,
 )
+from .cashflow import CashflowMixin, find_utr, parse_payee
 from .clock import Clock
 from .config import Settings
 from .llm import ResilientLLM
@@ -32,7 +33,8 @@ from .seed import MATERIALS, OWNER_POLICY, ROUTINGS, supplier_reliability
 from .speech import SarvamSTT
 from .store import Store
 
-OPEN_PURCHASE = ("collecting", "negotiating", "awaiting_approval", "awaiting_dispatch")
+OPEN_PURCHASE = ("collecting", "negotiating", "awaiting_approval", "awaiting_dispatch", "awaiting_inspection",
+                 "awaiting_payment")
 OPEN_QUOTE = ("awaiting_approval", "blocked", "sent")
 
 
@@ -44,7 +46,7 @@ def _qty(q: float) -> str:
     return f"{q:g}"
 
 
-class Munim:
+class Munim(CashflowMixin):
     def __init__(self, store: Store, llm: ResilientLLM, router: Router, clock: Clock, settings: Settings,
                  personas: PersonaEngine, stt: SarvamSTT | None = None):
         self.store, self.llm, self.router, self.clock = store, llm, router, clock
@@ -149,6 +151,13 @@ class Munim:
         if button_id:
             self._owner_button(owner, button_id)
             return
+        if self._owner_pending_reply(owner, text):
+            return
+        if find_utr(text) and self._owner_utr(owner, text):
+            return
+        if re.search(r"\b(scorecards?|ratings?|rating card|supplier scores?)\b", normalize(text)):
+            self._reply_plain(owner, self._scorecard_text())
+            return
         today = self.clock.today()
         orders = owner.profile.get("orders", [])
         buyers = [b.profile.get("company", b.name) for b in self.store.contacts("buyer")]
@@ -206,6 +215,19 @@ class Munim:
             self._quote_send_checked(case, owner, confirmed=len(parts) > 3 and parts[3] == "ok")
         elif action == "cancel_quote" and isinstance(case, QuoteCase):
             self._reject_case(case, owner)
+        elif action == "qc_ok" and isinstance(case, PurchaseCase) and case.state == "awaiting_inspection":
+            self.store.kv_set("owner_pending", None)
+            self._finish_inspection(case, owner, received_t=case.po.quantity, rejected_kg=0, reason=None)
+        elif action == "qc_reject" and isinstance(case, PurchaseCase) and case.state == "awaiting_inspection":
+            self._ask_owner(owner, "qc_reject", case.id, "ask_reject_kg")
+        elif action == "qc_short" and isinstance(case, PurchaseCase) and case.state == "awaiting_inspection":
+            self._ask_owner(owner, "qc_short", case.id, "ask_short_qty")
+        elif action == "pay_ok" and isinstance(case, PurchaseCase):
+            self._approve_payment(case, owner)
+        elif action == "pay_hold" and isinstance(case, PurchaseCase):
+            self._hold_payment(case, owner)
+        elif action in ("bank_ok", "bank_old") and isinstance(case, PurchaseCase):
+            self._bank_decision(case, owner, verified=action == "bank_ok")
 
     def _latest_awaiting(self) -> PurchaseCase | QuoteCase | None:
         for case in self.store.cases(open_only=True):
@@ -348,6 +370,15 @@ class Munim:
         if case.frozen:
             self.trace("Guard", "case frozen", f"stored reply from {sup.name}; no action", "guard", case.id)
             return
+        if line.status == "awarded" and (line.pending or {}).get("type") == "payment_details":
+            details = parse_payee(text)
+            if details:
+                line.raw_replies.append(text)
+                self._on_payee(case, line, sup, details)
+                self.save(case)
+                return
+        if line.status in ("invited", "reminded", "no_response"):
+            self._score_rfq(case, line, answered=True)
         pending = line.pending
         if line.status == "awarded":
             pending = {"type": "po"}
@@ -484,6 +515,8 @@ class Munim:
             q.rate = reply.rate
         if pending.get("ask_date") and reply.date_answer == "ok":
             q.promised = date.fromisoformat(pending["ask_date"])
+        self._score_counter(sup.id, accepted=reply.kind in ("accept", "counter") and q.rate < before
+                            or reply.date_answer == "ok")
         saved = (before - q.rate) * case.quantity
         detail = (f"{inr(before)} → {inr(q.rate)}/t, saves {inr(saved)}" if saved > 0 else f"held at {inr(q.rate)}/t")
         if pending.get("ask_date"):
@@ -507,6 +540,7 @@ class Munim:
                 return
             for l in reminded:
                 l.status = "no_response"
+                self._score_rfq(case, l, answered=False)
                 name = self.store.contact(l.supplier_id).name
                 self.trace("Kharid", f"moving on without {name}",
                            f"{len(quoted)} quotes in; reminded supplier still silent", "recovery", case.id)
@@ -539,7 +573,8 @@ class Munim:
             terms = QuoteTerms(quantity=case.quantity, rate=q.rate, freight=q.freight, loading=q.loading,
                                credit_days=q.credit_days, gst_included=q.gst_included,
                                itc_claimable=bool(policy.get("itc_claimable", True)))
-            options.append(SupplierOption(sid, sup.name, terms, q.promised, on_time, slip, tuple(q.estimated_fields)))
+            options.append(SupplierOption(sid, sup.name, terms, q.promised, on_time, slip, tuple(q.estimated_fields),
+                                          score=self.supplier_score(sid)))
         return options
 
     def _rank(self, case: PurchaseCase, final: bool = False):
@@ -617,17 +652,20 @@ class Munim:
         best = next(o for o in ranking["options"] if o["supplier_id"] == ranking["recommended"])
         line = case.lines[best["supplier_id"]]
         case.saved_vs_first_quote = (line.quote.first_rate - line.quote.rate) * case.quantity
+        self._score_prices(case)
         table = "\n".join(
-            f"{'★ ' if o['supplier_id'] == best['supplier_id'] else '• '}{o['name']}: {inr(o['rate'])}/t · landed "
-            f"{inr(o['landed']['total'])} · delay risk {inr(o['delay']['expected_cost'])} · "
+            f"{i}. {o['name']}{' (recommended)' if o['supplier_id'] == best['supplier_id'] else ''}: "
+            f"{inr(o['rate'])}/t · landed {inr(o['landed']['total'])} · delay risk {inr(o['delay']['expected_cost'])} · "
             f"arrives {_d(date.fromisoformat(o['delay']['promised']))}"
-            f"{' · misses deadline' if o['delay']['misses_deadline'] else ''}"
-            for o in ranking["options"])
+            f"{' · misses deadline' if o['delay']['misses_deadline'] else ''} · rated {o.get('score', 0) / 20:.1f}/5"
+            for i, o in enumerate(ranking["options"], 1))
         extra = ranking["reason"]
         if case.saved_vs_first_quote > 0:
             extra += f" Negotiated {inr(case.saved_vs_first_quote)} off the first quote."
         if best["rate"] > case.policy["ceiling_rate"]:
             extra += f" Note: above your ceiling of {inr(case.policy['ceiling_rate'])}/t."
+        if best.get("score", 100) < self.policy().get("min_supplier_score", 50):
+            extra += f" Note: {best['name']} is rated below your minimum; check before approving."
         extra += "\n\n" + table
         short = best["name"].split()[0]
         self.send(owner.id, "approval",
@@ -697,9 +735,11 @@ class Munim:
     def _po_followup(self, case: PurchaseCase, line: RfqLine, sup: Contact, reply: SupplierReply) -> None:
         po = case.po
         if reply.kind == "po_ack":
-            po.dispatch_status = "acknowledged"
+            if po.dispatch_status == "awaiting":
+                po.dispatch_status = "acknowledged"
             self.trace("Kharid", f"PO acknowledged · {sup.name}", f"delivery {_d(po.promised)} confirmed", "tool",
                        case.id)
+            self._ask_payment_terms(case, line, sup)
         elif reply.kind == "dispatched":
             po.dispatch_status = "dispatched"
             self.trace("Kharid", f"dispatched · {sup.name}", (reply.note or "")[:120], "tool", case.id)
@@ -708,12 +748,13 @@ class Munim:
         elif reply.kind == "delivered":
             po.dispatch_status = "delivered"
             po.delivered_on = self.clock.today()
+            po.docs_ok = po.docs_ok or bool(re.search(r"\b(invoice|bill|e-?way|certificate|mtc)\b", reply.note or "", re.I))
             self.trace("Kharid", f"delivered · {sup.name}", f"on {_d(po.delivered_on)}; asking owner to confirm",
                        "approval", case.id)
             self.send(self.owner().id, "delivered_check",
                       {"name": sup.name, "material": case.material_label, "qty": _qty(po.quantity)},
                       case_id=case.id, kind="buttons",
-                      buttons=[Button(id=f"received:{case.id}", title="Received ✓"),
+                      buttons=[Button(id=f"received:{case.id}", title="Received"),
                                Button(id=f"wait:{case.id}", title="Not yet")])
 
     def _owner_received(self, owner, intent, text):
@@ -724,27 +765,10 @@ class Munim:
         self._reply_plain(owner, "No delivery is pending.")
 
     def _close_received(self, case: PurchaseCase, owner: Contact) -> None:
-        po = case.po
-        if not po:
+        """Goods are at the gate: the owner checks them, the scorecard learns, then the payment is due."""
+        if not case.po or case.state != "awaiting_dispatch":
             return
-        po.dispatch_status = "received"
-        delivered = po.delivered_on or self.clock.today()
-        sup = self.store.contact(po.supplier_id)
-        p = dict(sup.profile)
-        p["deliveries"] = int(p.get("deliveries", 0)) + 1
-        late_days = (delivered - po.promised).days
-        if late_days <= 0:
-            p["on_time"] = int(p.get("on_time", 0)) + 1
-        else:
-            late_count = max(1, p["deliveries"] - int(p.get("on_time", 0)))
-            p["late_slip_days"] = round((float(p.get("late_slip_days", 0)) * (late_count - 1) + late_days) / late_count, 2)
-        self.store.upsert_contact(sup.model_copy(update={"profile": p}))
-        case.state = "closed"
-        score = f"{sup.name} on time {p['on_time']}/{p['deliveries']} ({p['on_time'] / p['deliveries']:.0%})"
-        when = "on time" if late_days <= 0 else f"{late_days} day{'s' if late_days > 1 else ''} late"
-        self.trace("Munim", "case closed", f"{when} · {score}", "info", case.id)
-        self.save(case)
-        self.send(owner.id, "closed", {"name": sup.name, "when": when, "score": score}, case_id=case.id)
+        self._start_inspection(case, owner)
 
     def _switch_to_backup(self, case: PurchaseCase, owner: Contact) -> None:
         if case.state != "awaiting_dispatch" or not case.po:
@@ -791,6 +815,9 @@ class Munim:
                 if changed:
                     self.save(case)
                     self._advance(case)
+            for qcase in self.store.cases(kind="quote"):
+                if qcase.receivable and not qcase.frozen:
+                    self._receivable_watch(qcase, now)
             for item in self.personas.due(now):
                 media = dict(item.media)
                 if item.en:
@@ -836,6 +863,7 @@ class Munim:
                 moments.append(at(po.promised, 10))
             elif po.dispatch_status == "delivered":
                 pass                                  # waiting for the owner to confirm receipt
+        moments.extend(self.receivable_moments())
         future = [m for m in moments if m > now]
         return min(future) if future else None
 
@@ -852,6 +880,7 @@ class Munim:
                 self.send(sid, "reminder", {"name": sup.name, "material": case.material_label}, case_id=case.id)
             elif line.status == "reminded" and line.reminded_at and now - line.reminded_at >= grace:
                 line.status = "no_response"
+                self._score_rfq(case, line, answered=False)
                 changed = True
                 self.trace("Kharid", f"no response · {sup.name}", "silent after reminder; moving on", "recovery",
                            case.id)
@@ -1014,6 +1043,7 @@ class Munim:
         safe = float(math.ceil(verdict.min_safe_price))
         if verdict.status == "block" and not case.override_reason:
             case.state = "blocked"
+            case.loss_avoided = max(case.loss_avoided, -verdict.profit)
             self.save(case)
             self.send(owner.id, "quote_blocked",
                       {"price": inr(case.price), "loss": inr(-verdict.profit), "safe": inr(verdict.min_safe_price, 2),
@@ -1039,6 +1069,7 @@ class Munim:
             self._reply_plain(owner, "There is no blocked quote to override.")
             return
         case.override_reason = intent.reason or "owner override"
+        case.loss_avoided = 0.0
         self.trace("Guard", "owner override", f"sending below cost at {inr(case.price)}/pc · reason: "
                    f"{case.override_reason}", "guard", case.id)
         self._send_quote(case, owner)
@@ -1051,6 +1082,7 @@ class Munim:
                 f"{case.pieces} × {case.part} ({case.kg_per_piece:g} kg, {case.finish or 'as drawn'})\n"
                 f"Price: {inr(case.price)} per piece, total {inr(case.price * case.pieces)} + GST 18%\n"
                 f"Delivery: {_d(case.delivery_date)} · Valid till {_d(valid)}\n"
+                f"{self._quote_payment_terms()}\n"
                 f"Material clause: if the MS sheet price moves more than 3% before your PO, the rate adjusts in "
                 f"proportion to the material share.")
         self.router.send(OutMessage(contact_id=buyer.id, text=text, kind="quote", case_id=case.id,
@@ -1063,6 +1095,13 @@ class Munim:
 
     # ================================================================ buyer
     def _on_buyer(self, buyer: Contact, text: str) -> None:
+        company = buyer.profile.get("company", buyer.name)
+        utr = find_utr(text)
+        if utr:
+            open_rec = next((c for c in self.store.cases(kind="quote") if c.buyer_id == buyer.id and c.receivable
+                             and c.receivable["balance_status"] != "received"), None)
+            if open_rec and self.record_buyer_payment(open_rec, utr):
+                return
         case = next((c for c in self.store.cases(kind="quote", open_only=True)
                      if c.buyer_id == buyer.id and c.state == "sent"), None)
         if not case:
@@ -1073,10 +1112,9 @@ class Munim:
             case.state = "won"
             self.save(case)
             self.trace("Lagat", "quote accepted", f"{buyer.name}: “{text[:80]}”", "info", case.id)
-            self._reply_plain(self.owner(), f"{buyer.profile.get('company', buyer.name)} accepted the quote "
-                                            f"at {inr(case.price)}/pc. 🎉", case.id)
+            self._open_receivable(case)
         else:
-            self._reply_plain(self.owner(), f"{buyer.profile.get('company', buyer.name)} replied: “{text}”", case.id)
+            self._reply_plain(self.owner(), f"{company} replied: “{text}”", case.id)
 
     # ================================================================ views
     def snapshot(self, since_trace: int = 0) -> dict:
@@ -1090,5 +1128,8 @@ class Munim:
                 "messages": self.store.messages(limit=600),
                 "cases": [c.model_dump(mode="json") for c in cases[:12]],
                 "trace": self.store.trace(since_id=since_trace, limit=400),
-                "personas": {k: {"silent_after_po": p.silent_after_po} for k, p in self.personas.personas.items()},
+                "personas": {k: {"silent_after_po": p.silent_after_po, "new_bank_details": p.new_bank_details}
+                             for k, p in self.personas.personas.items()},
+                "scorecards": self.scorecards(),
+                "value": self.value_summary(),
             }

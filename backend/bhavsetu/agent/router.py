@@ -165,12 +165,14 @@ class Router:
         self.trace("Channel", f"WhatsApp send failed · {contact.name}", str(exc)[:180], "recovery", msg.case_id)
 
     def _text_with_links(self, msg: OutMessage) -> str:
-        """Relative links (the PO page) become full links on a phone."""
-        url = msg.payload.get("po_url")
+        """Relative links (the PO page, a payment page) become full links on a phone."""
         base = self.public_base_url()
-        if url and base and url.startswith("/"):
-            return f"{msg.text}\n\n{base}{url}"
-        return msg.text
+        text = msg.text
+        for key in ("po_url", "link_url"):
+            url = msg.payload.get(key)
+            if url and base and url.startswith("/"):
+                text = f"{text}\n\n{base}{url}"
+        return text
 
     def public_base_url(self) -> str:
         return self.settings.public_base_url or (self.store.kv_get("public_base_url") or "")

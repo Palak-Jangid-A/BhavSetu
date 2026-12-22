@@ -75,6 +75,8 @@ class Settings:
     public_base_url: str = ""              # e.g. https://name.ngrok-free.app; learned from requests if empty
     admin_key: str = ""                    # protects /setup when the app is on the internet
     contact_email: str = ""                # shown on /privacy for data deletion requests
+    owner_upi_id: str = ""                 # the factory's own UPI ID for buyers' payment pages (sample if empty)
+    owner_payee_name: str = ""             # name shown on those pages; the unit's name if empty
     extra: dict = field(default_factory=dict)
 
     @property
@@ -128,4 +130,6 @@ def load_settings() -> Settings:
         public_base_url=e("PUBLIC_BASE_URL", "").rstrip("/"),
         admin_key=e("BHAVSETU_ADMIN_KEY", ""),
         contact_email=e("BHAVSETU_CONTACT_EMAIL", ""),
+        owner_upi_id=e("OWNER_UPI_ID", "").strip(),
+        owner_payee_name=e("OWNER_PAYEE_NAME", "").strip(),
     )

@@ -366,7 +366,14 @@ def test_the_live_demo_script_end_to_end(live_api):
     client.post("/webhook/whatsapp", json=inbound(kaveri, "Delivered", "k4"))
     assert w.store.cases(kind="purchase")[0].po.dispatch_status == "delivered"
     client.post("/webhook/whatsapp", json=button(owner, f"received:{case.id}", "o3"))
+    assert w.store.load_case(case.id).state == "awaiting_inspection"
+    # 8: the check at the gate, then the payment with its UTR
+    client.post("/webhook/whatsapp", json=button(owner, f"qc_ok:{case.id}", "o4"))
+    assert w.store.load_case(case.id).state == "awaiting_payment"
+    client.post("/webhook/whatsapp", json=button(owner, f"pay_ok:{case.id}", "o5"))
+    client.post("/webhook/whatsapp", json=inbound(owner, "Paid. UTR HDFCN52026111912345", "o6"))
     assert w.store.load_case(case.id).state == "closed"
+    assert "HDFCN52026111912345" in body(to(kaveri)[-1])
 
 
 

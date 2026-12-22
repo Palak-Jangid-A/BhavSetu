@@ -69,7 +69,7 @@ class WhatsAppClient:
                      "text": {"body": text[:TEXT_MAX], "preview_url": False}}]
         if len(text) <= INTERACTIVE_BODY_MAX:
             return [self._interactive(to, text, msg)]
-        prompt = msg.payload.get("choose_prompt") or "👇"
+        prompt = msg.payload.get("choose_prompt") or "Choose one"
         return [{"messaging_product": "whatsapp", "to": to, "type": "text",
                  "text": {"body": text[:TEXT_MAX], "preview_url": False}},
                 self._interactive(to, prompt, msg)]
