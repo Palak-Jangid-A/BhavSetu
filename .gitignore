@@ -12,3 +12,4 @@ backend/eval/real/*
 !backend/eval/real/README.md
 !backend/eval/real/manifest.csv
 backend/eval/report*.md
+backend/bhavsetu.db
